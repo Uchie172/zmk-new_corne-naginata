@@ -1,26 +1,72 @@
 ---
+# =============================================================================
+# ZMK Firmware Build Configuration
+# =============================================================================
+#
+# Eyelash Corne / nice!nano v2 / nice!view
+#
+# Left  : Central    / USB・Bluetooth接続
+# Right : Peripheral / Bluetooth接続
+#
+# 共通設定はconfig/eyelash_corne.confで管理する。
+# 左右で異なる電源管理設定はcmake-argsで個別に指定する。
+# =============================================================================
+
 include:
+
   # ===========================================================================
   # Right / Peripheral
   # ===========================================================================
-  # Deep Sleepを無効化し、Idle状態でもBluetooth接続を維持する。
-  # nice!viewの自動消灯は従来どおり。
+  #
+  # バッテリー駆動を前提とする。
+  #
+  # Deep Sleepを無効化し、Idle状態を維持することで、
+  # 左右間のBluetooth再接続に伴う復帰遅延を回避する。
+  #
+  #   Idle       : 60秒（共通設定）
+  #   Deep Sleep : 無効
+  #
   - board: nice_nano_v2
     shield: eyelash_corne_right nice_view
     cmake-args: -DCONFIG_ZMK_SLEEP=n
 
+
   # ===========================================================================
   # Left / Central
   # ===========================================================================
-  # ZMK Studio有効・ロック解除済み
+  #
+  # 通常はWindows PCからUSB給電しながら使用する。
+  #
+  #   Windows : USB接続
+  #   macOS   : Bluetooth接続
+  #
+  # USBケーブルを取り外して使用する場合を考慮し、
+  # Deep Sleep機能を有効化する。
+  #
+  #   Idle       : 60秒（共通設定）
+  #   Deep Sleep : 900,000ms（15分）
+  #
+  # ZMK Studioを有効化し、従来のロック設定を維持する。
+  #
   - board: nice_nano_v2
     shield: eyelash_corne_left nice_view
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    cmake-args: >-
+      -DCONFIG_ZMK_STUDIO=y
+      -DCONFIG_ZMK_STUDIO_LOCKING=n
+      -DCONFIG_ZMK_SLEEP=y
+      -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=900000
     artifact-name: eyelash_corne_studio_left
+
 
   # ===========================================================================
   # Settings Reset
   # ===========================================================================
+  #
+  # Bluetoothのペアリング情報や保存済み設定を初期化するための
+  # ファームウェアを生成する。
+  #
+  # 通常のファームウェア更新時には書き込む必要はない。
+  #
   - board: nice_nano_v2
     shield: settings_reset
