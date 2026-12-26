@@ -1,3 +1,20 @@
+// =============================================================================
+// Eyelash Corne / JKコンボ試験版（キーマップ全文）
+// =============================================================================
+//
+// config/eyelash_corne.keymap にこのファイルの全文を貼り付ける。
+// 既存のcombosに定義を追加済みのため、別途追記する必要はない。
+//
+// 動作確認：
+//   1. MacまたはWindowsの薙刀式レイヤーに切り替える。
+//   2. J・K・Dをほぼ同時に押し、右端の「？」キーと出力を比較する。
+//   3. いったん全キーを離し、J・K・Cでも「！」を同様に確認する。
+//   4. 普段の文章を入力し、J・K・D・Cを含む打鍵の遅延や誤判定を確認する。
+//
+// 80msは最初のキーから3キー目までの判定時間。
+// コンボが成立しない場合は元の薙刀式モジュールに打鍵が渡る。
+// この試験ではIMEの変換を自動確定しない。
+//
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/mouse.h>
 #include <input/processors.dtsi>
@@ -56,6 +73,8 @@
 #define LY_WIN_FN 11
 #define LY_WIN_NAV 12
 #define LY_UNIVERSAL 13
+#define LY_MAC_JP_NUM 14
+#define LY_WIN_JP_NUM 15
 
 / {
 
@@ -263,10 +282,11 @@
 
         // 「|」
 
+        // IMEで未確定になる環境用。自動確定時にはEnterで改行されるため注意。
         pair_kagi: pair_kagi {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <20>;
+            wait-ms = <45>;
             bindings = <&kp LBKT &kp RIGHT_BRACKET &kp ENTER &kp LEFT>;
         };
 
@@ -277,6 +297,25 @@
             #binding-cells = <0>;
             wait-ms = <20>;
             bindings = <&kp LBRC &kp RIGHT_BRACE &kp ENTER &kp LEFT>;
+        };
+
+        // 全角丸括弧（IMEの記号設定に依存）
+        // 開く → 閉じる → 確定 → 1文字左へ移動
+        pair_jp_paren: pair_jp_paren {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp LPAR &kp RPAR &kp ENTER &kp LEFT>;
+        };
+
+        // 全角ダブルクォート（NUM + F）
+        // 日本語入力中にダブルクォートを2回送り、確定後に1文字左へ移動する。
+        // 実際の字形・全角／半角はIMEの記号設定に依存する。
+        pair_jp_quote: pair_jp_quote {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp DOUBLE_QUOTES &kp DOUBLE_QUOTES &kp ENTER &kp LEFT>;
         };
 
         // ---------------------------------------------------------------------
@@ -446,6 +485,30 @@
 
     combos {
         compatible = "zmk,combos";
+
+        // ---------------------------------------------------------------------
+        // 薙刀式 編集モード（記号入力・3キー同時押し試験）
+        // ---------------------------------------------------------------------
+        // JK + D → ？   JK + C → ！
+        // Mac / Windows の薙刀式レイヤーだけで有効。
+        // 3キーを80ms以内に押す。JKを長く保持してからの入力は対象外。
+        // 右端の専用キーと同じキーコードを送り、Enterによる自動確定は行わない。
+        // 全角／半角はIMEの設定に依存する。
+        // 位置番号はEyelash Corne用。Corne Mini移植時は番号を再確認する。
+
+        ng_question {
+            bindings = <&kp QUESTION>;
+            key-positions = <23 24 16>;
+            layers = <LY_MAC_NAG LY_WIN_NAG>;
+            timeout-ms = <80>;
+        };
+
+        ng_exclamation {
+            bindings = <&kp EXCL>;
+            key-positions = <23 24 31>;
+            layers = <LY_MAC_NAG LY_WIN_NAG>;
+            timeout-ms = <80>;
+        };
 
         // Browseレイヤー
 
@@ -796,11 +859,54 @@
             >;
             label = "Universal Cmd";
         };
+
+        // =====================================================================
+        // Layer 14 : MAC Naginata Numbers
+        // =====================================================================
+        // Q・A・Fのみ日本語用。その他は下位のNumbersレイヤーを使用する。
+
+        mac_jp_num {
+            display-name = "MAC JP Num";
+            bindings = <
+                &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+            sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
+        };
+
+        // =====================================================================
+        // Layer 15 : WIN Naginata Numbers
+        // =====================================================================
+        // Q・A・Fのみ日本語用。その他は下位のNumbersレイヤーを使用する。
+
+        win_jp_num {
+            display-name = "WIN JP Num";
+            bindings = <
+                &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+            sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
+        };
     };
 
     // =========================================================================
     // Conditional Layers
     // =========================================================================
 
-    conditional_layers { compatible = "zmk,conditional-layers"; };
+    // ホストのIME状態は取得しない。薙刀式とNUMが同時に有効な間のみ切り替える。
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        mac_jp_pairs {
+            if-layers = <LY_MAC_NAG LY_NUM>;
+            then-layer = <LY_MAC_JP_NUM>;
+        };
+        win_jp_pairs {
+            if-layers = <LY_WIN_NAG LY_WIN_NUM>;
+            then-layer = <LY_WIN_JP_NUM>;
+        };
+    };
 };
