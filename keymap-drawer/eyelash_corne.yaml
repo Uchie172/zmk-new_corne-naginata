@@ -791,6 +791,18 @@ combos:
 - p: [23, 24, 14]
   k: '&win_ellipsis'
   l: [win_nag]
+- p: [23, 24, 2]
+  k: '&pair_nijukagi'
+  l: [Naginata]
+- p: [23, 24, 2]
+  k: '&win_nijukagi'
+  l: [win_nag]
+- p: [23, 24, 15]
+  k: '&pair_jp_paren'
+  l: [Naginata, win_nag]
+- p: [23, 24, 30]
+  k: '&pair_sumi'
+  l: [Naginata, win_nag]
 - p: [23, 24, 17]
   k: '&pair_kagi'
   l: [Naginata, win_nag]
