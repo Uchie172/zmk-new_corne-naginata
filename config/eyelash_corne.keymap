@@ -1,5 +1,5 @@
 // =============================================================================
-// Eyelash Corne / JKコンボ試験版 v3
+// Eyelash Corne / JKコンボ試験版 v4
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
@@ -18,7 +18,7 @@
 // 確定動作の違い
 //   JK + A/D/C ：記号のみを入力する。Enterは送らない。
 //   JK + Fも薙刀式＋NUMのQと同じ動作。
-//   薙刀式＋NUM：Q・A・Fではペア入力後にEnterを送り、左矢印で内側に戻す。
+//   薙刀式＋NUM：Q・A・F・Zではペア入力後にEnterを送り、左矢印で内側に戻す。
 //
 // 動作確認
 //   1. MacとWindowsそれぞれで薙刀式に切り替え、JK + Aで「…」が1文字出るか確認する。
@@ -275,7 +275,7 @@
         //   F   pair_jp_quote  -> ”|”
         //
         // IMEの設定によって記号の字形や全角・半角は異なる。
-        // pair_nijukagi（『|』）は定義のみで、現在はキーに割り当てていない。
+        // Z   pair_nijukagi -> 『|』（v4）
 
         pair_paren: pair_paren {
             compatible = "zmk,behavior-macro";
@@ -316,7 +316,7 @@
         pair_nijukagi: pair_nijukagi {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <20>;
+            wait-ms = <45>;
             bindings = <&kp LBRC &kp RIGHT_BRACE &kp ENTER &kp LEFT>;
         };
 
@@ -918,14 +918,14 @@
         // =====================================================================
         // Layer 14 : MAC Naginata Numbers
         // =====================================================================
-        // Q・A・Fのみ日本語用。その他は下位のNumbersレイヤーを使用する。
+        // Q・A・F・Zのみ日本語用。その他は下位のNumbersレイヤーを使用する。
 
         mac_jp_num {
             display-name = "MAC JP Num";
             bindings = <
                 &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &pair_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -934,14 +934,14 @@
         // =====================================================================
         // Layer 15 : WIN Naginata Numbers
         // =====================================================================
-        // Q・A・Fのみ日本語用。その他は下位のNumbersレイヤーを使用する。
+        // Q・A・F・Zのみ日本語用。その他は下位のNumbersレイヤーを使用する。
 
         win_jp_num {
             display-name = "WIN JP Num";
             bindings = <
                 &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &pair_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
