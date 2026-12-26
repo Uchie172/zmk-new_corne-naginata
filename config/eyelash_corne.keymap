@@ -1,5 +1,5 @@
 // =============================================================================
-// Eyelash Corne / JKコンボ試験版 v6
+// Eyelash Corne / JKコンボ試験版 v7
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
@@ -7,9 +7,9 @@
 // 薙刀式の記号入力
 //   JK + W    『|』  NUM + Z と同じ
 //   JK + S    （|）  NUM + A と同じ
-//   JK + X    【|】  事前に各IMEで「すみつき」→「【】」を辞書登録し、
-//                    単独で「すみつき」→ Space 1回で【】になることを確認。
-//                    未確定文字があると一緒に変換されるため確定後に使う。
+//   JK + X    【|】  Mac標準日本語入力（US）: Option+9 / Option+0
+//                    Windows Google日本語入力: ローマ字テーブルに zx → 【 と zc → 】 を追加。
+//                    両OSとも確定後の空行で試す。Macで改行される場合はmac_sumiのEnterを外す。
 //   JK + A    …   三点リーダー1文字（v2で追加、実機未確認）
 //   JK + F    「|」  確定後にカーソルを内側へ移動（v3）
 //   JK + D    ？  疑問符（前版で入力を確認）
@@ -342,13 +342,20 @@
             bindings = <&kp LPAR &kp RPAR &kp ENTER &kp LEFT>;
         };
 
-        // すみつき → 変換 → 確定 → 左。IMEの第一候補を使用。
-        pair_sumi: pair_sumi {
+        // Mac: 標準日本語入力・US配列。Option+9、Option+0
+        mac_sumi: mac_sumi {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <45>;
-            bindings = <&kp S &kp U &kp M &kp I &kp T &kp S &kp U &kp K &kp I>,
-                       <&macro_wait_time 120 &kp SPACE &kp ENTER &kp LEFT>;
+            bindings = <&kp LA(N9) &kp LA(N0) &kp ENTER &kp LEFT>;
+        };
+
+        // Windows: zx → 【、zc → 】（ローマ字テーブルの追加設定が必要）
+        win_sumi: win_sumi {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp Z &kp X &kp Z &kp C &kp ENTER &kp LEFT>;
         };
 
         // 全角ダブルクォート（NUM + F）
@@ -537,7 +544,7 @@
         // 位置番号はEyelash Corne用。Corne Miniへ移植する際は再確認する。
         //
         // timeout-msは3キーの押下を受け付ける時間。長押し時間ではない。
-        // 猶予を変更するときは、下記9定義の値を確認する。
+        // 猶予を変更するときは、下記10定義の値を確認する。
         // JK + F/W/S/XはEnterを送る。全角・半角は入力ソースの設定に依存する。
 
         // JK + A（Mac）三点リーダー1文字
@@ -582,10 +589,17 @@
             timeout-ms = <80>;
         };
 
-        ng_x_sumi {
-            bindings = <&pair_sumi>;
+        mac_ng_x_sumi {
+            bindings = <&mac_sumi>;
             key-positions = <23 24 30>;
-            layers = <LY_MAC_NAG LY_WIN_NAG>;
+            layers = <LY_MAC_NAG>;
+            timeout-ms = <80>;
+        };
+
+        win_ng_x_sumi {
+            bindings = <&win_sumi>;
+            key-positions = <23 24 30>;
+            layers = <LY_WIN_NAG>;
             timeout-ms = <80>;
         };
 
@@ -997,21 +1011,3 @@
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
         };
     };
-
-    // =========================================================================
-    // Conditional Layers
-    // =========================================================================
-
-    // ホストのIME状態は取得しない。薙刀式とNUMが同時に有効な間のみ切り替える。
-    conditional_layers {
-        compatible = "zmk,conditional-layers";
-        mac_jp_pairs {
-            if-layers = <LY_MAC_NAG LY_NUM>;
-            then-layer = <LY_MAC_JP_NUM>;
-        };
-        win_jp_pairs {
-            if-layers = <LY_WIN_NAG LY_WIN_NUM>;
-            then-layer = <LY_WIN_JP_NUM>;
-        };
-    };
-};
