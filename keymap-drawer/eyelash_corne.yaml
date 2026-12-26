@@ -801,8 +801,11 @@ combos:
   k: '&pair_jp_paren'
   l: [Naginata, win_nag]
 - p: [23, 24, 30]
-  k: '&pair_sumi'
-  l: [Naginata, win_nag]
+  k: '&mac_sumi'
+  l: [Naginata]
+- p: [23, 24, 30]
+  k: '&win_sumi'
+  l: [win_nag]
 - p: [23, 24, 17]
   k: '&pair_kagi'
   l: [Naginata, win_nag]

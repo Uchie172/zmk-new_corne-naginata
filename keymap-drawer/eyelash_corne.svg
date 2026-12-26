@@ -918,7 +918,7 @@ rect.held, rect.combo.held {
 <path d="M551,107 l215,-21" class="combo"/>
 <path d="M551,107 l-392,38" class="combo"/>
 <rect rx="6" ry="6" x="537" y="94" width="28" height="26" class="combo"/>
-<text x="551" y="107" class="combo tap"><tspan style="font-size: 60%">&amp;pair_sumi</tspan></text>
+<text x="551" y="107" class="combo tap"><tspan style="font-size: 67%">&amp;mac_sumi</tspan></text>
 </g>
 <g class="combo combopos-4">
 <path d="M588,88 l121,2" class="combo"/>
@@ -3193,7 +3193,7 @@ rect.held, rect.combo.held {
 <path d="M551,107 l215,-21" class="combo"/>
 <path d="M551,107 l-392,38" class="combo"/>
 <rect rx="6" ry="6" x="537" y="94" width="28" height="26" class="combo"/>
-<text x="551" y="107" class="combo tap"><tspan style="font-size: 60%">&amp;pair_sumi</tspan></text>
+<text x="551" y="107" class="combo tap"><tspan style="font-size: 67%">&amp;win_sumi</tspan></text>
 </g>
 <g class="combo combopos-4">
 <path d="M588,88 l121,2" class="combo"/>
