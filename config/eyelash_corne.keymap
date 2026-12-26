@@ -1,5 +1,5 @@
 // =============================================================================
-// Eyelash Corne / JKコンボ試験版 v4
+// Eyelash Corne / JKコンボ試験版 v5
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
@@ -275,7 +275,7 @@
         //   F   pair_jp_quote  -> ”|”
         //
         // IMEの設定によって記号の字形や全角・半角は異なる。
-        // Z   pair_nijukagi -> 『|』（v4）
+        // Z   Mac: pair_nijukagi / Windows: win_nijukagi -> 『|』
 
         pair_paren: pair_paren {
             compatible = "zmk,behavior-macro";
@@ -311,7 +311,15 @@
             bindings = <&kp LBKT &kp RIGHT_BRACKET &kp ENTER &kp LEFT>;
         };
 
-        // 『|』
+        // Windows / Google日本語入力: z[ → z] → 確定 → 左
+        win_nijukagi: win_nijukagi {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp Z &kp LBKT &kp Z &kp RIGHT_BRACKET &kp ENTER &kp LEFT>;
+        };
+
+        // Mac 『|』
 
         pair_nijukagi: pair_nijukagi {
             compatible = "zmk,behavior-macro";
@@ -941,7 +949,7 @@
             bindings = <
                 &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &pair_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &win_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
