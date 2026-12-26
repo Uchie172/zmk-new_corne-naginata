@@ -435,7 +435,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&win_control 0 0'
+  - {t: '&win_en', h: '&universal_ctrl'}
   - {t: '$$mdi:keyboard-space$$', h: win_nav}
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
@@ -484,7 +484,7 @@ layers:
   - '&ng DOT'
   - '&ng FSLH'
   - '?'
-  - '&win_control 0 0'
+  - {t: '&win_en', h: '&universal_ctrl'}
   - '&ng SPACE'
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
