@@ -1,10 +1,15 @@
 // =============================================================================
-// Eyelash Corne / JKコンボ試験版 v5
+// Eyelash Corne / JKコンボ試験版 v6
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
 //
 // 薙刀式の記号入力
+//   JK + W    『|』  NUM + Z と同じ
+//   JK + S    （|）  NUM + A と同じ
+//   JK + X    【|】  事前に各IMEで「すみつき」→「【】」を辞書登録し、
+//                    単独で「すみつき」→ Space 1回で【】になることを確認。
+//                    未確定文字があると一緒に変換されるため確定後に使う。
 //   JK + A    …   三点リーダー1文字（v2で追加、実機未確認）
 //   JK + F    「|」  確定後にカーソルを内側へ移動（v3）
 //   JK + D    ？  疑問符（前版で入力を確認）
@@ -17,7 +22,7 @@
 //
 // 確定動作の違い
 //   JK + A/D/C ：記号のみを入力する。Enterは送らない。
-//   JK + Fも薙刀式＋NUMのQと同じ動作。
+//   JK + Fは薙刀式＋NUMのQと同じ動作。
 //   薙刀式＋NUM：Q・A・F・Zではペア入力後にEnterを送り、左矢印で内側に戻す。
 //
 // 動作確認
@@ -337,6 +342,15 @@
             bindings = <&kp LPAR &kp RPAR &kp ENTER &kp LEFT>;
         };
 
+        // すみつき → 変換 → 確定 → 左。IMEの第一候補を使用。
+        pair_sumi: pair_sumi {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp S &kp U &kp M &kp I &kp T &kp S &kp U &kp K &kp I>,
+                       <&macro_wait_time 120 &kp SPACE &kp ENTER &kp LEFT>;
+        };
+
         // 全角ダブルクォート（NUM + F）
         // 日本語入力中にダブルクォートを2回送り、確定後に1文字左へ移動する。
         // 実際の字形・全角／半角はIMEの記号設定に依存する。
@@ -519,12 +533,12 @@
         // 薙刀式 編集モード（記号入力・3キー同時押し試験）
         // ---------------------------------------------------------------------
         // Mac・Windowsの薙刀式レイヤー専用。英数レイヤーでは発動しない。
-        // J（23）とK（24）に、A（14）・D（16）・C（31）・F（17）のいずれかを組み合わせる。
+        // J（23）とK（24）に、A（14）・D（16）・C（31）・F（17）・W（2）・S（15）・X（30）のいずれかを組み合わせる。
         // 位置番号はEyelash Corne用。Corne Miniへ移植する際は再確認する。
         //
         // timeout-msは3キーの押下を受け付ける時間。長押し時間ではない。
-        // 猶予を変更するときは、下記5定義の値を確認する。
-        // JK + FのみEnterを送る。全角・半角は入力ソースの設定に依存する。
+        // 猶予を変更するときは、下記9定義の値を確認する。
+        // JK + F/W/S/XはEnterを送る。全角・半角は入力ソースの設定に依存する。
 
         // JK + A（Mac）三点リーダー1文字
         // US配列でOptionとセミコロンを同時に送る。
@@ -544,6 +558,34 @@
             bindings = <&win_ellipsis>;
             key-positions = <23 24 14>;
             layers = <LY_WIN_NAG>;
+            timeout-ms = <80>;
+        };
+
+        mac_ng_w {
+            bindings = <&pair_nijukagi>;
+            key-positions = <23 24 2>;
+            layers = <LY_MAC_NAG>;
+            timeout-ms = <80>;
+        };
+
+        win_ng_w {
+            bindings = <&win_nijukagi>;
+            key-positions = <23 24 2>;
+            layers = <LY_WIN_NAG>;
+            timeout-ms = <80>;
+        };
+
+        ng_s_paren {
+            bindings = <&pair_jp_paren>;
+            key-positions = <23 24 15>;
+            layers = <LY_MAC_NAG LY_WIN_NAG>;
+            timeout-ms = <80>;
+        };
+
+        ng_x_sumi {
+            bindings = <&pair_sumi>;
+            key-positions = <23 24 30>;
+            layers = <LY_MAC_NAG LY_WIN_NAG>;
             timeout-ms = <80>;
         };
 
