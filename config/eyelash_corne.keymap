@@ -30,11 +30,11 @@
 // Windows Input Source
 // =============================================================================
 // Google日本語入力（ローマ字入力）とUS配列を使用する。
-// 無変換をIME無効、変換をIME有効に割り当てる。
+// Windowsの日本語入力用キーを使用する。左親指はIMEオフ、右親指はIMEオン。
 // 別のキーを使用する場合は、IME側の設定と下記の定義を合わせる。
 
-#define WIN_IME_OFF INT5
-#define WIN_IME_ON INT4
+#define WIN_IME_OFF LANG2
+#define WIN_IME_ON LANG1
 
 // =============================================================================
 // Layer Numbers
@@ -111,7 +111,7 @@
         // Windowsの英数レイヤーへ戻り、Google日本語入力のIMEを無効にする。
         // Macの英数レイヤーへ戻らないよう、戻り先にはLY_WINを指定する。
         //
-        //   LY_WIN -> WIN_IME_OFF（無変換）
+        //   LY_WIN -> WIN_IME_OFF（LANG2）
 
         win_en: win_en {
             compatible = "zmk,behavior-macro";
@@ -123,7 +123,7 @@
 
         // Windowsの薙刀式レイヤーへ移動し、IMEを有効にする。
         //
-        //   LY_WIN_NAG -> WIN_IME_ON（変換）
+        //   LY_WIN_NAG -> WIN_IME_ON（LANG1）
 
         win_jp: win_jp {
             compatible = "zmk,behavior-macro";
@@ -324,7 +324,7 @@
     behaviors {
 
         // ---------------------------------------------------------------------
-        // Windows Ctrl / 無変換
+        // Windows Ctrl / IME OFF
         // ---------------------------------------------------------------------
         // Tap ：薙刀式を解除し、Windowsの英数入力へ戻る。
         // Hold：UniversalレイヤーとLeft Controlを押している間だけ有効にする。
