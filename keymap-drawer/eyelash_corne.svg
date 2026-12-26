@@ -893,20 +893,27 @@ rect.held, rect.combo.held {
 <use href="#mdi:transfer" xlink:href="#mdi:transfer" x="-9" y="-13" height="18" width="18.0" class="key trans tap glyph mdi:transfer"/>
 </g>
 <g class="combo combopos-0">
+<path d="M532,93 l177,-2" class="combo"/>
+<path d="M532,93 l233,-8" class="combo"/>
+<path d="M532,93 l-429,11" class="combo"/>
+<rect rx="6" ry="6" x="518" y="80" width="28" height="26" class="combo"/>
+<text x="532" y="93" class="combo tap">Alt+;</text>
+</g>
+<g class="combo combopos-1">
 <path d="M569,86 l140,4" class="combo"/>
 <path d="M569,86 l196,-2" class="combo"/>
 <path d="M569,86 l-355,-2" class="combo"/>
 <rect rx="6" ry="6" x="555" y="73" width="28" height="26" class="combo"/>
 <text x="569" y="86" class="combo tap">?</text>
 </g>
-<g class="combo combopos-1">
+<g class="combo combopos-2">
 <path d="M569,105 l140,-13" class="combo"/>
 <path d="M569,105 l196,-19" class="combo"/>
 <path d="M569,105 l-355,33" class="combo"/>
 <rect rx="6" ry="6" x="555" y="92" width="28" height="26" class="combo"/>
 <text x="569" y="105" class="combo tap">!</text>
 </g>
-<g class="combo combopos-2">
+<g class="combo combopos-3">
 <path d="M896,105 l0,37" class="combo"/>
 <path d="M896,105 l0,-37" class="combo"/>
 <rect rx="6" ry="6" x="882" y="92" width="28" height="26" class="combo"/>
@@ -914,21 +921,21 @@ rect.held, rect.combo.held {
 <text x="896" y="105" class="combo tap layer-activator"><tspan style="font-size: 75%">settings</tspan></text>
 </a><text x="896" y="116" class="combo hold">toggle</text>
 </g>
-<g class="combo combopos-3">
+<g class="combo combopos-4">
 <rect rx="6" ry="6" x="882" y="120" width="28" height="26" class="combo"/>
 <use href="#mdi:keyboard-space" xlink:href="#mdi:keyboard-space" x="887" y="124" height="18" width="18.0" class="combo tap glyph mdi:keyboard-space"/>
 </g>
-<g class="combo combopos-4">
+<g class="combo combopos-5">
 <rect rx="6" ry="6" x="711" y="193" width="28" height="26" class="combo"/>
 <text x="725" y="206" class="combo tap"><tspan style="font-size: 86%">&amp;alfred</tspan></text>
 </g>
-<g class="combo combopos-5">
+<g class="combo combopos-6">
 <rect rx="6" ry="6" x="742" y="18" width="28" height="26" class="combo"/>
 <text x="756" y="31" class="combo tap">
 <tspan x="756" dy="-0.6em">Ctl+</tspan><tspan x="756" dy="1.2em">Gui+D</tspan>
 </text>
 </g>
-<g class="combo combopos-6">
+<g class="combo combopos-7">
 <rect rx="6" ry="6" x="224" y="162" width="28" height="26" class="combo"/>
 <text x="238" y="175" class="combo tap">
 <tspan x="238" dy="-0.6em" style="font-size: 67%">Gui+</tspan><tspan x="238" dy="1.2em" style="font-size: 67%">Alt+Sft+V</tspan>
@@ -3133,20 +3140,27 @@ rect.held, rect.combo.held {
 <text x="0" y="-4" class="key tap"><tspan style="font-size: 86%">&amp;win_jp</tspan></text>
 </g>
 <g class="combo combopos-0">
+<path d="M532,93 l177,-2" class="combo"/>
+<path d="M532,93 l233,-8" class="combo"/>
+<path d="M532,93 l-429,11" class="combo"/>
+<rect rx="6" ry="6" x="518" y="80" width="28" height="26" class="combo"/>
+<text x="532" y="93" class="combo tap"><tspan style="font-size: 60%">&amp;win_elli…</tspan></text>
+</g>
+<g class="combo combopos-1">
 <path d="M569,86 l140,4" class="combo"/>
 <path d="M569,86 l196,-2" class="combo"/>
 <path d="M569,86 l-355,-2" class="combo"/>
 <rect rx="6" ry="6" x="555" y="73" width="28" height="26" class="combo"/>
 <text x="569" y="86" class="combo tap">?</text>
 </g>
-<g class="combo combopos-1">
+<g class="combo combopos-2">
 <path d="M569,105 l140,-13" class="combo"/>
 <path d="M569,105 l196,-19" class="combo"/>
 <path d="M569,105 l-355,33" class="combo"/>
 <rect rx="6" ry="6" x="555" y="92" width="28" height="26" class="combo"/>
 <text x="569" y="105" class="combo tap">!</text>
 </g>
-<g class="combo combopos-2">
+<g class="combo combopos-3">
 <path d="M896,105 l0,37" class="combo"/>
 <path d="M896,105 l0,-37" class="combo"/>
 <rect rx="6" ry="6" x="882" y="92" width="28" height="26" class="combo"/>
@@ -3154,11 +3168,11 @@ rect.held, rect.combo.held {
 <text x="896" y="105" class="combo tap layer-activator"><tspan style="font-size: 75%">settings</tspan></text>
 </a><text x="896" y="116" class="combo hold">toggle</text>
 </g>
-<g class="combo combopos-3">
+<g class="combo combopos-4">
 <rect rx="6" ry="6" x="882" y="120" width="28" height="26" class="combo"/>
 <text x="896" y="133" class="combo tap">Gui+.</text>
 </g>
-<g class="combo combopos-4">
+<g class="combo combopos-5">
 <rect rx="6" ry="6" x="224" y="162" width="28" height="26" class="combo"/>
 <text x="238" y="175" class="combo tap">
 <tspan x="238" dy="-0.6em">Ctl+</tspan><tspan x="238" dy="1.2em">Sft+V</tspan>
