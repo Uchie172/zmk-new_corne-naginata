@@ -598,13 +598,18 @@
         // =====================================================================
         // Layer 2 : Numbers
         // =====================================================================
+        //
+        // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
+        // 左手は上段から角括弧、丸括弧、波括弧。開き括弧とダブルクォートは
+        // ペアで入力し、カーソルを内側へ戻す。右手の数字は左親指のShift（43）で記号に切り替える。
+        // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
 
         numbers {
             bindings = <
-&kp ESCAPE  &pair_paren    &kp RPAR           &kp GRAVE         &kp TILDE    &kp AMPERSAND                              &kp LC(UP_ARROW)                   &kp KP_MULTIPLY  &kp N7  &kp N8   &kp N9  &kp KP_PLUS   &kp PERCENT
-&none       &pair_bracket  &kp RIGHT_BRACKET  &kp SINGLE_QUOTE  &pair_quote  &kp SEMI                     &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_DIVIDE    &kp N4  &kp N5   &kp N6  &kp KP_MINUS  &kp BACKSLASH
-&none       &pair_brace    &kp RIGHT_BRACE    &kp BACKSLASH     &kp PIPE     &kp CARET      &kp LG(N0)                  &kp LC(DOWN_ARROW)                 &kp EQUAL        &kp N1  &kp N2   &kp N3  &kp KP_ENTER  &kp DOLLAR
-                                              &none             &kp LSHFT    &none                                                                         &kp ENTER        &kp N0  &kp DOT
+&kp ESCAPE  &pair_bracket  &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &kp KP_DIVIDE  &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &kp PERCENT
+&none       &pair_paren    &kp RPAR           &kp LS(SEMI)  &pair_quote       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_MINUS   &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &kp BACKSLASH
+&none       &pair_brace    &kp RIGHT_BRACE    &kp PIPE      &kp BACKSLASH     &kp GRAVE      &kp LG(N0)                &kp LC(DOWN_ARROW)                 &kp EQUAL      &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &kp DOLLAR
+                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &kp N0  &kp DOT
             >;
             label = "Numbers";
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -726,13 +731,18 @@
         // Layer 10 : Windows Numbers
         // =====================================================================
         // US配列の記号を使用し、エンコーダーによる拡大・縮小にはCtrlを使用する。
+        //
+        // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
+        // 左手は上段から角括弧、丸括弧、波括弧。開き括弧とダブルクォートは
+        // ペアで入力し、カーソルを内側へ戻す。右手の数字は左親指のShift（43）で記号に切り替える。
+        // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
 
         win_num {
             bindings = <
-&kp ESCAPE  &pair_paren    &kp RPAR           &kp GRAVE         &kp TILDE    &kp AMPERSAND                              &kp LC(UP_ARROW)                   &kp KP_MULTIPLY  &kp N7  &kp N8   &kp N9  &kp KP_PLUS   &kp PERCENT
-&none       &pair_bracket  &kp RIGHT_BRACKET  &kp SINGLE_QUOTE  &pair_quote  &kp SEMI                     &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_DIVIDE    &kp N4  &kp N5   &kp N6  &kp KP_MINUS  &kp BACKSLASH
-&none       &pair_brace    &kp RIGHT_BRACE    &kp BACKSLASH     &kp PIPE     &kp CARET      &kp LC(N0)                  &kp LC(DOWN_ARROW)                 &kp EQUAL        &kp N1  &kp N2   &kp N3  &kp KP_ENTER  &kp DOLLAR
-                                              &none             &kp LSHFT    &none                                                                         &kp ENTER        &kp N0  &kp DOT
+&kp ESCAPE  &pair_bracket  &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &kp KP_DIVIDE  &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &kp PERCENT
+&none       &pair_paren    &kp RPAR           &kp LS(SEMI)  &pair_quote       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_MINUS   &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &kp BACKSLASH
+&none       &pair_brace    &kp RIGHT_BRACE    &kp PIPE      &kp BACKSLASH     &kp GRAVE      &kp LC(N0)                &kp LC(DOWN_ARROW)                 &kp EQUAL      &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &kp DOLLAR
+                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &kp N0  &kp DOT
             >;
             label = "win_num";
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
