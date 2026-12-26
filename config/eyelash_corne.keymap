@@ -1,5 +1,5 @@
 // =============================================================================
-// Eyelash Corne / JKコンボ試験版 v7
+// Eyelash Corne / JKコンボ試験版 v7.1
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
@@ -1011,3 +1011,21 @@
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
         };
     };
+
+    // =========================================================================
+    // Conditional Layers
+    // =========================================================================
+
+    // ホストのIME状態は取得しない。薙刀式とNUMが同時に有効な間のみ切り替える。
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        mac_jp_pairs {
+            if-layers = <LY_MAC_NAG LY_NUM>;
+            then-layer = <LY_MAC_JP_NUM>;
+        };
+        win_jp_pairs {
+            if-layers = <LY_WIN_NAG LY_WIN_NUM>;
+            then-layer = <LY_WIN_JP_NUM>;
+        };
+    };
+};
