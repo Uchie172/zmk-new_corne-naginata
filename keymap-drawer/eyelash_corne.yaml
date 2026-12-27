@@ -1,7 +1,7 @@
 layout: {zmk_keyboard: eyelash_corne}
 layers:
   mac:
-  - {t: '$$mdi:keyboard-esc$$', h: '$$mdi:apple-keyboard-option$$'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
   - Q
   - W
   - E
@@ -14,7 +14,7 @@ layers:
   - O
   - P
   - '"'
-  - {t: '$$mdi:keyboard-tab$$', h: '$$mdi:apple-keyboard-control$$'}
+  - {t: '$$mdi:keyboard-tab$$', h: '&universal_ctrl'}
   - {t: A, h: '$$mdi:apple-keyboard-shift$$'}
   - {t: S, h: '$$mdi:apple-keyboard-option$$'}
   - {t: D, h: '$$mdi:apple-keyboard-control$$'}
@@ -44,13 +44,13 @@ layers:
   - {t: /, s: '?'}
   - {t: '=', s: +}
   - {t: '&ng_off', h: '&universal_cmd'}
-  - {t: '$$mdi:keyboard-space$$', h: nav}
+  - {t: '$$mdi:keyboard-space$$', h: '&mac_nav_hold'}
   - {t: '$$mdi:backspace-reverse-outline$$', h: Numbers}
   - {t: '$$mdi:backspace$$', h: Fn}
-  - {t: '$$mdi:keyboard-return$$', h: nav}
+  - {t: '$$mdi:keyboard-return$$', h: '&mac_nav_hold'}
   - '&ng_on'
   Naginata:
-  - {t: '$$mdi:keyboard-esc$$', h: '$$mdi:apple-keyboard-option$$'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
   - '&ng Q'
   - '&ng W'
   - '&ng E'
@@ -96,7 +96,7 @@ layers:
   - '&ng SPACE'
   - {t: '$$mdi:backspace-reverse-outline$$', h: Numbers}
   - {t: '$$mdi:backspace$$', h: Fn}
-  - {t: '$$mdi:keyboard-return$$', h: nav}
+  - {t: '$$mdi:keyboard-return$$', h: '&mac_nav_hold'}
   - {t: '$$mdi:transfer$$', type: trans}
   Numbers:
   - $$mdi:keyboard-esc$$
@@ -234,16 +234,16 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+Alt+N
-  - Gui+Sft+$$mdi:keyboard-tab$$
+  - {t: '&mac_first_m', s: '$$mdi:keyboard-tab$$'}
   - Gui+Alt+H
   - Alt+Ctl+Gui+.
   - Alt+Ctl+Gui+N
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: held}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: held alternate}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   Browse:
   - {t: mac, h: toggle}
@@ -436,13 +436,13 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '&win_en', h: '&win_thumb_ctrl'}
-  - {t: '$$mdi:keyboard-space$$', h: win_nav}
+  - {t: '$$mdi:keyboard-space$$', h: '&win_nav_hold'}
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
-  - {t: '$$mdi:keyboard-return$$', h: win_nav}
-  - '&win_jp'
+  - {t: '$$mdi:keyboard-return$$', h: '&win_nav_hold'}
+  - {t: '&win_jp', h: '&univ_win'}
   win_nag:
-  - {t: '$$mdi:keyboard-esc$$', h: '$$mdi:apple-keyboard-option$$'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
   - '&ng Q'
   - '&ng W'
   - '&ng E'
@@ -488,8 +488,8 @@ layers:
   - '&ng SPACE'
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
-  - {t: '$$mdi:keyboard-return$$', h: win_nav}
-  - '&win_jp'
+  - {t: '$$mdi:keyboard-return$$', h: '&win_nav_hold'}
+  - {t: '&win_jp', h: '&univ_win'}
   win_num:
   - $$mdi:keyboard-esc$$
   - '&pair_bracket'
@@ -589,18 +589,18 @@ layers:
   - $$mdi:apple-keyboard-shift$$
   - $$mdi:apple-keyboard-control$$
   win_nav:
-  - Alt+F4
-  - Alt+$$mdi:keyboard-tab$$
-  - Gui+E
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - $$mdi:arrow-up-bold$$
   - PG UP
-  - Gui+R
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: D, h: '$$mdi:apple-keyboard-command$$'}
   - Gui+$$mdi:keyboard-tab$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - Gui+P
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - HOME
@@ -626,16 +626,16 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+N
-  - Alt+Sft+$$mdi:keyboard-tab$$
+  - {t: '&win_first_m', s: '$$mdi:keyboard-tab$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:apple-keyboard-shift$$', type: held}
+  - $$mdi:apple-keyboard-shift$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: held alternate}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   Universal Cmd:
   - {t: '$$mdi:transfer$$', type: trans}
