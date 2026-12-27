@@ -1,5 +1,5 @@
 // =============================================================================
-// Eyelash Corne / Universal v8.0 (test)
+// Eyelash Corne / Universal v8.1 (No HRM)
 // =============================================================================
 //
 // Mac・Windows共通の薙刀式キーマップ。config/eyelash_corne.keymap の全文置換用。
@@ -659,22 +659,6 @@
         };
 
         // ---------------------------------------------------------------------
-        // Mod-Tap
-        // ---------------------------------------------------------------------
-        // Tap ：通常キー
-        // Hold：Modifier
-
-        modtap: modtap {
-            compatible = "zmk,behavior-hold-tap";
-            label = "Mod-Tap";
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            quick-tap-ms = <0>;
-            flavor = "balanced";
-            bindings = <&kp>, <&kp>;
-        };
-
-        // ---------------------------------------------------------------------
         // Layer-Tap
         // ---------------------------------------------------------------------
 
@@ -976,7 +960,7 @@
             display-name = "mac";
             bindings = <
                 &esc_alt 0 ESCAPE  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp UP  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp DOUBLE_QUOTES
-                &ng_ctrl 0 TAB  &modtap LEFT_SHIFT A  &modtap LEFT_ALT S  &modtap LEFT_CONTROL D  &modtap LGUI F  &kp G  &kp LEFT  &kp ENTER  &kp RIGHT  &kp H  &modtap LGUI J  &modtap LCTRL K  &modtap LEFT_ALT L  &modtap LSHIFT MINUS  &kp SEMI
+                &ng_ctrl 0 TAB  &kp A  &kp S  &kp D  &kp F  &kp G  &kp LEFT  &kp ENTER  &kp RIGHT  &kp H  &kp J  &kp K  &kp L  &kp MINUS  &kp SEMI
                 &shcap  &kp Z  &kp X  &kp C  &kp V  &kp B  &kp K_MUTE  &kp DOWN  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
                 &ng_cmd 0 0  &mac_nav_key 0 SPACE  &layertap LY_NUM DEL  &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &ng_on
             >;
@@ -1101,13 +1085,13 @@
         // =====================================================================
         // Layer 8 : Windows
         // =====================================================================
-        // Macと共通のキーは &trans で参照し、修飾キーと親指キーを変更する。
+        // 英数のホーム段はMacと共通。Windows用の親指キーのみ上書きする。
 
         win {
             display-name = "win";
             bindings = <
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &modtap LCTRL F  &trans  &trans  &trans  &trans  &trans  &modtap LCTRL J  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &win_control 0 0  &win_nav_key 0 SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
             >;
