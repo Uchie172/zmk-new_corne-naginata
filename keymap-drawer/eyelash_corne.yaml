@@ -435,7 +435,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '&win_en', h: '&universal_ctrl'}
+  - {t: '&win_en', h: '&win_thumb_ctrl'}
   - {t: '$$mdi:keyboard-space$$', h: win_nav}
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
@@ -484,7 +484,7 @@ layers:
   - '&ng DOT'
   - '&ng FSLH'
   - '?'
-  - {t: '&win_en', h: '&universal_ctrl'}
+  - {t: '&win_en', h: '&win_thumb_ctrl'}
   - '&ng SPACE'
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
@@ -589,18 +589,18 @@ layers:
   - $$mdi:apple-keyboard-shift$$
   - $$mdi:apple-keyboard-control$$
   win_nav:
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Alt+F4
   - Alt+$$mdi:keyboard-tab$$
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Gui+E
   - $$mdi:arrow-up-bold$$
   - PG UP
+  - Gui+R
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: D, h: '$$mdi:apple-keyboard-command$$'}
+  - Gui+$$mdi:keyboard-tab$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Gui+P
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - HOME
@@ -625,7 +625,7 @@ layers:
   - Ctl+$$mdi:arrow-right-bold$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Gui+N
   - Alt+Sft+$$mdi:keyboard-tab$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -784,7 +784,59 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
+  Win Thumb:
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: Q, s: Alt+F4}
+  - W
+  - E
+  - R
+  - T
+  - {t: '$$mdi:transfer$$', type: trans}
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:keyboard-tab$$', s: '&win_first_tab'}
+  - A
+  - S
+  - D
+  - F
+  - G
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - H
+  - J
+  - K
+  - L
+  - {t: ;, s: ':'}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - Z
+  - X
+  - C
+  - V
+  - B
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - N
+  - M
+  - {t: ',', s: <}
+  - {t: ., s: '>'}
+  - {t: /, s: '?'}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
 combos:
+- p: [46, 47]
+  k: '&win_run_launcher'
+  l: [win, win_nag]
 - p: [23, 24, 14]
   k: Alt+;
   l: [Naginata]
