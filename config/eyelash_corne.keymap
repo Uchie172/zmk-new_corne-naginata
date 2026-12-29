@@ -707,17 +707,36 @@
         // Encoder
         // ---------------------------------------------------------------------
 
-        nav_cycle: nav_cycle {
+        // macOS App Shortcuts: Left & Right, Top & Bottom, Left & Quarters, Right & Quarters, Quarters.
+        mac_nav_cycle: mac_nav_cycle {
             compatible = "uchie,behavior-cycle";
             #binding-cells = <1>;
-            reset-layers = <LY_NAV LY_WIN_NAV>;
+            reset-layers = <LY_NAV>;
+            bindings = <&kp LC(LA(LG(N1)))>,
+                       <&kp LC(LA(LG(N2)))>,
+                       <&kp LC(LA(LG(N3)))>,
+                       <&kp LC(LA(LG(N4)))>,
+                       <&kp LC(LA(LG(N5)))>;
+        };
+
+        mac_cycle_enc: mac_cycle_enc {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&mac_nav_cycle 0>, <&mac_nav_cycle 1>;
+            tap-ms = <10>;
+        };
+
+        win_nav_cycle: win_nav_cycle {
+            compatible = "uchie,behavior-cycle";
+            #binding-cells = <1>;
+            reset-layers = <LY_WIN_NAV>;
             bindings = <&kp A>, <&kp B>, <&kp C>;
         };
 
-        cycle_enc: cycle_enc {
+        win_cycle_enc: win_cycle_enc {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
-            bindings = <&nav_cycle 0>, <&nav_cycle 1>;
+            bindings = <&win_nav_cycle 0>, <&win_nav_cycle 1>;
             tap-ms = <10>;
         };
 
@@ -1045,7 +1064,7 @@
                 &none  &kp LA(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LA(RIGHT)  &none  &none  &kp LG(LA(N))  &mac_next_app  &kp LG(LA(H))  &kp LA(LC(LG(PERIOD)))  &kp LA(LC(LG(N)))  &none
                 &none  &none  &none  &none  &none  &none
             >;
-            sensor-bindings = <&cycle_enc>;
+            sensor-bindings = <&mac_cycle_enc>;
             label = "nav";
         };
 
@@ -1182,7 +1201,7 @@
                 &none  &kp LC(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LC(RIGHT)  &none  &none  &kp LG(N)  &win_next_app  &none  &none  &none  &none
                 &none  &kp LSHIFT  &none  &none  &none  &none
             >;
-            sensor-bindings = <&cycle_enc>;
+            sensor-bindings = <&win_cycle_enc>;
             label = "win_nav";
         };
 
