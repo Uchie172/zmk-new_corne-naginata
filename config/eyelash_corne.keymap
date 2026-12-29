@@ -104,6 +104,32 @@
     // =========================================================================
 
     macros {
+        // Windows suggested groups, not fixed layout IDs.
+
+        win_snap_1: win_snap_1 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <250>;
+            tap-ms = <25>;
+            bindings = <&macro_tap &kp LG(Z)>, <&macro_wait_time 0 &macro_tap &kp N1>;
+        };
+
+        win_snap_2: win_snap_2 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <250>;
+            tap-ms = <25>;
+            bindings = <&macro_tap &kp LG(Z)>, <&macro_wait_time 0 &macro_tap &kp N2>;
+        };
+
+        win_snap_3: win_snap_3 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <250>;
+            tap-ms = <25>;
+            bindings = <&macro_tap &kp LG(Z)>, <&macro_wait_time 0 &macro_tap &kp N3>;
+        };
+
 
         // ---------------------------------------------------------------------
         // 三点リーダー（Windows / Google日本語入力）
@@ -707,6 +733,70 @@
         // Encoder
         // ---------------------------------------------------------------------
 
+        // Mac NAV encoder press: hold for Center, tap for Fill.
+        // 0/1: normal rotation, 2/3: Fn rotation, 4: Fn push
+        dial: dial {
+            compatible = "uchie,dial";
+            #binding-cells = <1>;
+            fn-layers = <LY_FN LY_WIN_FN>;
+            windows-layer = <LY_WIN>;
+            mac-nag-layer = <LY_MAC_NAG>;
+            windows-nag-layer = <LY_WIN_NAG>;
+        };
+
+        base_dial: base_dial {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&dial 0>, <&dial 1>;
+        };
+
+        fn_dial: fn_dial {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&dial 2>, <&dial 3>;
+        };
+
+        nav_window: nav_window {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <0>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+
+        // macOS App Shortcuts: Left & Right, Top & Bottom, Left & Quarters, Right & Quarters.
+        mac_nav_cycle: mac_nav_cycle {
+            compatible = "uchie,behavior-cycle";
+            #binding-cells = <1>;
+            reset-layers = <LY_NAV>;
+            bindings = <&kp LC(LA(LG(N1)))>,
+                       <&kp LC(LA(LG(N2)))>,
+                       <&kp LC(LA(LG(N3)))>,
+                       <&kp LC(LA(LG(N4)))>;
+        };
+
+        mac_cycle_enc: mac_cycle_enc {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&mac_nav_cycle 0>, <&mac_nav_cycle 1>;
+            tap-ms = <10>;
+        };
+
+        win_nav_cycle: win_nav_cycle {
+            compatible = "uchie,behavior-cycle";
+            #binding-cells = <1>;
+            reset-layers = <LY_WIN_NAV>;
+            bindings = <&win_snap_1>, <&win_snap_2>, <&win_snap_3>;
+        };
+
+        win_cycle_enc: win_cycle_enc {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&win_nav_cycle 0>, <&win_nav_cycle 1>;
+            tap-ms = <10>;
+        };
+
         rgb_enc: rgb_enc {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
@@ -964,7 +1054,7 @@
                 &shcap  &kp Z  &kp X  &kp C  &kp V  &kp B  &kp K_MUTE  &kp DOWN  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
                 &ng_cmd 0 0  &mac_nav_key 0 SPACE  &layertap LY_NUM DEL  &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &ng_on
             >;
-            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN>;
+            sensor-bindings = <&base_dial>;
             label = "mac";
         };
 
@@ -980,7 +1070,7 @@
 &shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &kp K_MUTE              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                                    &ng_cmd 0 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&base_dial>;
             label = "Naginata";
         };
 
@@ -1013,10 +1103,10 @@
             bindings = <
 &kp F1  &kp F2  &kp F3  &kp F4   &kp F5   &kp F6                   &none         &kp LG(LS(NUMBER_3))  &kp LS(LG(NUMBER_4))  &none           &none   &none  &none
 &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12           &none  &none  &none  &none                 &kp LG(N1)            &kp LC(U)       &kp F4  &none  &none
-&none   &none   &none   &none    &none    &none    &none           &none         &kp LS(LG(NUMBER_1))  &kp LS(LG(NUMBER_2))  &kp LS(LG(N5))  &ng_on  &none  &none
+&none   &none   &none   &none    &none    &none    &dial 4           &none         &kp LS(LG(NUMBER_1))  &kp LS(LG(NUMBER_2))  &kp LS(LG(N5))  &ng_on  &none  &none
                         &none    &none    &none                                  &none                 &kp LEFT_SHIFT        &kp LGUI
             >;
-            sensor-bindings = <&inc_dec_kp PAGE_DOWN PG_UP>;
+            sensor-bindings = <&fn_dial>;
             label = "Fn";
         };
 
@@ -1028,10 +1118,10 @@
             bindings = <
                 &none  &kp LG(TAB)  &none  &kp UP_ARROW  &kp PAGE_UP  &none  &none  &kp LG(LC(F))  &kp LC(UP_ARROW)  &kp LC(DOWN_ARROW)  &kp LC(P)  &kp LA(LG(LC(Y)))  &none
                 &none  &kp LC(A)  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT  &kp LC(E)  &none  &none  &none  &kp LG(LA(S))  &kp LC(LEFT)  &kp LC(RIGHT)  &kp LA(LC(LG(L)))  &kp LA(LC(LG(H)))  &none
-                &none  &kp LA(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LA(RIGHT)  &none  &none  &kp LG(LA(N))  &mac_next_app  &kp LG(LA(H))  &kp LA(LC(LG(PERIOD)))  &kp LA(LC(LG(N)))  &none
+                &none  &kp LA(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LA(RIGHT)  &nav_window LA(LC(LG(L))) LA(LC(LG(PERIOD)))  &none  &kp LG(LA(N))  &mac_next_app  &kp LG(LA(H))  &kp LA(LC(LG(PERIOD)))  &kp LA(LC(LG(N)))  &none
                 &none  &none  &none  &none  &none  &none
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&mac_cycle_enc>;
             label = "nav";
         };
 
@@ -1095,7 +1185,7 @@
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &win_control 0 0  &win_nav_key 0 SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
             >;
-            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN>;
+            sensor-bindings = <&base_dial>;
             label = "win";
         };
 
@@ -1112,7 +1202,7 @@
                 &shcap  &ng Z  &ng X  &ng C  &ng V  &ng B  &kp K_MUTE  &kp DOWN  &ng N  &ng M  &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                 &win_control 0 0  &ng SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&base_dial>;
             label = "win_nag";
         };
 
@@ -1147,10 +1237,10 @@
             bindings = <
                 &kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6  &none  &kp LG(PRINTSCREEN)  &kp LG(LS(S))  &none  &none  &none  &none
                 &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12  &none  &none  &none  &none  &none  &none  &kp F4  &none  &none
-                &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
+                &none  &none  &none  &none  &none  &none  &dial 4  &none  &none  &none  &none  &none  &none  &none
                 &none  &none  &none  &none  &kp LEFT_SHIFT  &kp LCTRL
             >;
-            sensor-bindings = <&inc_dec_kp PAGE_DOWN PG_UP>;
+            sensor-bindings = <&fn_dial>;
             label = "win_fn";
         };
 
@@ -1165,10 +1255,10 @@
             bindings = <
                 &none  &none  &none  &kp UP  &kp PG_UP  &none  &none  &none  &kp LG(D)  &kp LG(TAB)  &none  &none  &none
                 &none  &kp HOME  &kp LEFT  &kp DOWN  &kp RIGHT  &kp END  &none  &none  &none  &none  &kp LG(LC(LEFT))  &kp LG(LC(RIGHT))  &none  &none  &none
-                &none  &kp LC(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LC(RIGHT)  &none  &none  &kp LG(N)  &win_next_app  &none  &none  &none  &none
+                &none  &kp LC(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LC(RIGHT)  &nav_window LG(DOWN) LG(UP)  &none  &kp LG(N)  &win_next_app  &none  &none  &none  &none
                 &none  &kp LSHIFT  &none  &none  &none  &none
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&win_cycle_enc>;
             label = "win_nav";
         };
 
