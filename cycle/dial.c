@@ -9,7 +9,7 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <dt-bindings/zmk/keys.h>
 #include "util.h"
-#include "menu.h"
+#include "dial_state.h"
 
 static struct menu menu;
 static struct k_spinlock lock;
@@ -17,6 +17,23 @@ static const uint8_t fn_layers[] = DT_INST_PROP(0, fn_layers);
 static const char *const names[] = {"VOL", "PAGE", "ZOOM", "TRACK"};
 static lv_color_t pixels[CANVAS_SIZE * CANVAS_SIZE];
 static lv_obj_t *panel;
+
+struct dial_state dial_current(void) {
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    struct menu m = menu;
+    k_spin_unlock(&lock, key);
+    struct dial_state state = {.base = m.mode, .action = m.mode};
+    for (int i = zmk_keymap_highest_layer_active(); i >= 0; i--) {
+        zmk_keymap_layer_id_t id = zmk_keymap_layer_index_to_id(i);
+        if (id == ZMK_KEYMAP_LAYER_ID_INVAL || !zmk_keymap_layer_active(id)) continue;
+        int action = dial_action_for(id, m.mode, m.page != CLOSED);
+        if (action >= 0) {
+            state.action = action;
+            break;
+        }
+    }
+    return state;
+}
 
 static void render(struct k_work *work) {
     k_spinlock_key_t key = k_spin_lock(&lock);
@@ -74,6 +91,7 @@ static int layer_changed(const zmk_event_t *eh) {
         k_spin_unlock(&lock, key);
         if (visible) refresh();
     }
+    dial_sync_changed();
     return ZMK_EV_EVENT_BUBBLE;
 }
 ZMK_LISTENER(dial_layers, layer_changed);
@@ -95,6 +113,7 @@ static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_eve
         k_spin_unlock(&lock, key);
         if (profile >= 0 && profile != active) zmk_ble_prof_select(profile);
         refresh();
+        if (action == 4) dial_sync_changed();
         return 0;
     }
     enum mode mode = action >= 2 ? PAGE_KEYS : menu.mode;

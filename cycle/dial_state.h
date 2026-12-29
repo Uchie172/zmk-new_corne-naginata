@@ -1,0 +1,31 @@
+#pragma once
+#include "menu.h"
+
+enum dial_action { SPACE_KEYS = MODE_COUNT, TILE, ARROWS, BRIGHT, SELECTING, ACTION_COUNT };
+struct dial_state { uint8_t base, action; };
+
+// Layer IDs from eyelash_corne.keymap. Layers 13 and 16 have no sensor binding.
+static inline int dial_action_for(int layer, int base, bool selecting) {
+    switch (layer) {
+    case 0: case 8: return base;
+    case 1: case 9: return SPACE_KEYS;
+    case 2: case 10: case 14: case 15: return ZOOM;
+    case 3: case 11: return selecting ? SELECTING : PAGE_KEYS;
+    case 4: case 12: return TILE;
+    case 5: return VOLUME;
+    case 6: return ARROWS;
+    case 7: return BRIGHT;
+    default: return -1;
+    }
+}
+
+static inline bool dial_valid(struct dial_state s) {
+    return s.base < MODE_COUNT && s.action < ACTION_COUNT;
+}
+
+#ifdef CONFIG_ZMK_SPLIT_RELAY_EVENT
+void dial_sync_changed(void);
+#else
+static inline void dial_sync_changed(void) {}
+#endif
+struct dial_state dial_current(void);
