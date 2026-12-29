@@ -2,7 +2,12 @@
 #include "menu.h"
 
 enum dial_action { SPACE_KEYS = MODE_COUNT, TILE, ARROWS, BRIGHT, SELECTING, ACTION_COUNT };
-struct dial_state { uint8_t base, action; };
+enum input_flags { INPUT_WIN = 1, INPUT_NAG = 2 };
+struct dial_state { uint8_t base, action, flags; };
+
+static inline uint8_t input_mode(bool win, bool win_nag, bool mac_nag) {
+    return ((win || win_nag) ? INPUT_WIN : 0) | ((mac_nag || win_nag) ? INPUT_NAG : 0);
+}
 
 // Layer IDs from eyelash_corne.keymap. Layers 13 and 16 have no sensor binding.
 static inline int dial_action_for(int layer, int base, bool selecting) {
@@ -20,7 +25,7 @@ static inline int dial_action_for(int layer, int base, bool selecting) {
 }
 
 static inline bool dial_valid(struct dial_state s) {
-    return s.base < MODE_COUNT && s.action < ACTION_COUNT;
+    return s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags <= (INPUT_WIN | INPUT_NAG);
 }
 
 #ifdef CONFIG_ZMK_SPLIT_RELAY_EVENT

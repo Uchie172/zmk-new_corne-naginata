@@ -23,6 +23,9 @@ struct dial_state dial_current(void) {
     struct menu m = menu;
     k_spin_unlock(&lock, key);
     struct dial_state state = {.base = m.mode, .action = m.mode};
+    state.flags = input_mode(zmk_keymap_layer_active(DT_INST_PROP(0, windows_layer)),
+                             zmk_keymap_layer_active(DT_INST_PROP(0, windows_nag_layer)),
+                             zmk_keymap_layer_active(DT_INST_PROP(0, mac_nag_layer)));
     for (int i = zmk_keymap_highest_layer_active(); i >= 0; i--) {
         zmk_keymap_layer_id_t id = zmk_keymap_layer_index_to_id(i);
         if (id == ZMK_KEYMAP_LAYER_ID_INVAL || !zmk_keymap_layer_active(id)) continue;

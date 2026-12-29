@@ -3,7 +3,13 @@
 #include "dial_state.h"
 
 int main(void) {
-    assert(sizeof(struct dial_state) == 2);
+    assert(sizeof(struct dial_state) == 3);
+    assert(input_mode(0,0,0) == 0);
+    assert(input_mode(0,0,1) == INPUT_NAG);
+    assert(input_mode(1,0,0) == INPUT_WIN);
+    assert(input_mode(0,1,0) == (INPUT_WIN | INPUT_NAG));
+    for (int f = 0; f < 256; f++)
+        assert(dial_valid((struct dial_state){0,0,f}) == (f < 4));
     for (int mode = 0; mode < MODE_COUNT; mode++) {
         int expected[] = {mode, SPACE_KEYS, ZOOM, PAGE_KEYS, TILE, VOLUME, ARROWS, BRIGHT,
                           mode, SPACE_KEYS, ZOOM, PAGE_KEYS, TILE, -1, ZOOM, ZOOM, -1};
@@ -15,6 +21,6 @@ int main(void) {
     }
     for (int b = 0; b < 256; b++)
         for (int a = 0; a < 256; a++)
-            assert(dial_valid((struct dial_state){b,a}) == (b < MODE_COUNT && a < ACTION_COUNT));
+            assert(dial_valid((struct dial_state){b,a,0}) == (b < MODE_COUNT && a < ACTION_COUNT));
     puts("Dial state OK");
 }

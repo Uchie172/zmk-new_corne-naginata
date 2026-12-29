@@ -11,3 +11,6 @@ properties:
   windows-nag-layer:
     type: int
     required: true
+  mac-nag-layer:
+    type: int
+    required: true

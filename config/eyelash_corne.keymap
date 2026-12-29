@@ -740,6 +740,7 @@
             #binding-cells = <1>;
             fn-layers = <LY_FN LY_WIN_FN>;
             windows-layer = <LY_WIN>;
+            mac-nag-layer = <LY_MAC_NAG>;
             windows-nag-layer = <LY_WIN_NAG>;
         };
 

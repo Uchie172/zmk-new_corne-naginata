@@ -14,18 +14,18 @@ ZMK_EVENT_DECLARE(dial_query);
 ZMK_EVENT_DECLARE(dial_state);
 ZMK_EVENT_IMPL(dial_query);
 ZMK_EVENT_IMPL(dial_state);
-ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL(dial_state, ds1, );
-ZMK_RELAY_EVENT_PERIPHERAL_TO_CENTRAL(dial_query, dq1, );
+ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL(dial_state, ds2, );
+ZMK_RELAY_EVENT_PERIPHERAL_TO_CENTRAL(dial_query, dq2, );
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-ZMK_RELAY_EVENT_HANDLE(dial_query, dq1, );
+ZMK_RELAY_EVENT_HANDLE(dial_query, dq2, );
 
 static atomic_t force_send;
 static void publish(struct k_work *work) {
-    static struct dial_state previous = {255, 255};
+    static struct dial_state previous = {255, 255, 255};
     struct dial_state now = dial_current();
     if (!atomic_set(&force_send, 0) && now.base == previous.base &&
-        now.action == previous.action) return;
+        now.action == previous.action && now.flags == previous.flags) return;
     previous = now;
     raise_dial_state(now);
 }
@@ -37,7 +37,7 @@ void dial_sync_changed(void) {
 }
 
 static int requested(const zmk_event_t *eh) {
-    if (as_dial_query(eh)->version == 1) {
+    if (as_dial_query(eh)->version == 2) {
         atomic_set(&force_send, 1);
         dial_sync_changed();
     }
@@ -50,7 +50,8 @@ ZMK_SUBSCRIPTION(dial_request, dial_query);
 #include <zmk/events/split_peripheral_status_changed.h>
 #include <zmk/split/bluetooth/peripheral.h>
 #include "util.h"
-ZMK_RELAY_EVENT_HANDLE(dial_state, ds1, );
+#include "input_panel.h"
+ZMK_RELAY_EVENT_HANDLE(dial_state, ds2, );
 
 static const char *const labels[ACTION_COUNT] = {
     "VOL", "PAGE", "ZOOM", "TRACK", "SPACE", "TILE", "ARROW", "RGB", "MENU"
@@ -61,6 +62,7 @@ static lv_obj_t *panel;
 
 static void draw(struct k_work *work) {
     int value = atomic_get(&snapshot);
+    draw_input(value < 0 ? -1 : value >> 16);
     if (!panel) {
         panel = lv_canvas_create(lv_scr_act());
         lv_canvas_set_buffer(panel, pixels, 68, 68, LV_IMG_CF_TRUE_COLOR);
@@ -78,7 +80,7 @@ static void draw(struct k_work *work) {
         (zmk_split_bt_peripheral_is_connected() ? "SYNC" : "OFF");
     lv_canvas_draw_text(panel, 1, 19, 66, &big, title);
     if (value >= 0) {
-        int base = value >> 8;
+        int base = (value >> 8) & 255;
         for (int i = 0; i < MODE_COUNT; i++) {
             lv_canvas_draw_rect(panel, 7 + i * 14, 46, 12, base == i ? 4 : 1, &ink);
         }
@@ -108,7 +110,7 @@ static atomic_t attempts;
 
 static void request(struct k_work *work) {
     if (!zmk_split_bt_peripheral_is_connected() || atomic_get(&snapshot) >= 0) return;
-    raise_dial_query((struct dial_query){.version = 1});
+    raise_dial_query((struct dial_query){.version = 2});
     // GATT discovery and encryption can finish after the connection event.
     if (atomic_inc(&attempts) < 5) k_work_reschedule(&query_work, K_SECONDS(2));
 }
@@ -130,7 +132,7 @@ ZMK_SUBSCRIPTION(dial_link, zmk_split_peripheral_status_changed);
 static int received(const zmk_event_t *eh) {
     struct dial_state s = *as_dial_state(eh);
     if (dial_valid(s) && zmk_split_bt_peripheral_is_connected()) {
-        atomic_set(&snapshot, (s.base << 8) | s.action);
+        atomic_set(&snapshot, (s.flags << 16) | (s.base << 8) | s.action);
         redraw();
     }
     return ZMK_EV_EVENT_BUBBLE;
