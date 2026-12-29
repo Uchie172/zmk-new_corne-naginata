@@ -8,3 +8,6 @@ properties:
   windows-layer:
     type: int
     required: true
+  windows-nag-layer:
+    type: int
+    required: true

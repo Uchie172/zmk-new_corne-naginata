@@ -1,4 +1,4 @@
-# Cycle + nice!view v0.5 — Universal v8.1
+# Cycle + nice!view v0.5.1 — Universal v8.1
 
 Mac NAV と Windows NAV に独立した Cycle を割り当てます。通常時の音量と NAV + M は従来どおりです。
 
@@ -76,3 +76,7 @@ cc -std=c11 -Wall -Wextra -Werror cycle/test_menu.c -o build/test_menu
 cc -std=c11 -Wall -Werror cycle/test_dial_state.c -o build/test_dial_state
 ./build/test_dial_state
 ```
+
+## v0.5.1 左側のOSロゴ
+
+WPMグラフの位置に、キー配列で選択したOSのマークを表示します。Windows通常・薙刀式は窓、それ以外はリンゴです。接続先のOSを自動検出する機能ではありません。v0.5の右側と組み合わせて使えます。
