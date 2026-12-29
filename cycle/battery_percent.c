@@ -9,26 +9,6 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include "wave_window.h"
 #include "util.h"
 
-// 5x7 glyphs, scaled to 8x12 for the monochrome display. Keep x >= 48 for transport.
-static const uint8_t digits[11][7] = {
-    {14,17,17,17,17,17,14}, {4,12,4,4,4,4,14},
-    {14,17,1,2,4,8,31},     {30,1,1,14,1,1,30},
-    {2,6,10,18,31,2,2},     {31,16,16,30,1,1,30},
-    {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8},
-    {14,17,17,14,17,17,14}, {14,17,17,15,1,1,14},
-    {24,25,2,4,8,19,3}, // %
-};
-
-static void glyph(lv_img_dsc_t *img, int x, unsigned index) {
-    for (int y = 0; y < 12; ++y) {
-        for (int col = 0; col < 8; ++col) {
-            if (digits[index][y * 7 / 12] & (16 >> (col * 5 / 8))) {
-                lv_img_buf_set_px_color(img, x + col, y + 3, LVGL_FOREGROUND);
-            }
-        }
-    }
-}
-
 #include "motion.h"
 static const uint8_t bolt[] = {1,3,6,6,12,31,6,6,12,8,16};
 static lv_timer_t *timer;
@@ -126,7 +106,7 @@ static void status_tick(lv_timer_t *t) {
         for (int y = 0; y < ARRAY_SIZE(bolt); y++)
             for (int col = 0; col < 5; col++)
                 if (bolt[y] & (16 >> col))
-                    lv_img_buf_set_px_color(img, 64-y, 41+col, phase % 4 < 2 ?
+                    lv_img_buf_set_px_color(img, 63-y, 41+col, phase % 4 < 2 ?
                                             (LVGL_FOREGROUND) : (LVGL_BACKGROUND));
     }
     lv_obj_invalidate(top_canvas);
@@ -135,17 +115,11 @@ static void status_tick(lv_timer_t *t) {
 void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
     lv_img_dsc_t *img = lv_canvas_get_img(canvas);
     unsigned pct = MIN(state->battery, 100);
-    int x = 2;
-    if (pct == 100) {
-        glyph(img, 2, 1);
-        x = 11;
-    }
-    if (pct >= 10) {
-        glyph(img, x, (pct / 10) % 10);
-        x += 10;
-    }
-    glyph(img, x, pct % 10);
-    glyph(img, x + 10, 10);
+    char percent[6];
+    snprintk(percent, sizeof(percent), "%u%%", pct);
+    lv_draw_label_dsc_t text;
+    init_label_dsc(&text, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT);
+    lv_canvas_draw_text(canvas, 2, 2, 39, &text, percent);
     top_canvas = canvas;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     bool connected = state->selected_endpoint.transport == ZMK_TRANSPORT_BLE &&
@@ -163,18 +137,33 @@ void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
         for (int y = 0; y < ARRAY_SIZE(bolt); ++y) {
             for (int col = 0; col < 5; ++col) {
                 if (bolt[y] & (16 >> col)) {
-                    lv_img_buf_set_px_color(img, 41 + col, y + 3, LVGL_FOREGROUND);
+                    lv_img_buf_set_px_color(img, 41 + col, y + 4, LVGL_FOREGROUND);
                 }
             }
         }
     }
 }
 
-// Only the transport indicators use right-aligned Montserrat 16.
-void __real_init_label_dsc(lv_draw_label_dsc_t *, lv_color_t, const lv_font_t *, lv_text_align_t);
-void __wrap_init_label_dsc(lv_draw_label_dsc_t *d, lv_color_t color, const lv_font_t *font,
-                           lv_text_align_t align) {
-    if (font == &lv_font_montserrat_16 && align == LV_TEXT_ALIGN_RIGHT)
-        font = &lv_font_montserrat_14;
-    __real_init_label_dsc(d, color, font, align);
+// Keep the stock USB / pairing symbols, and use one shape for both
+// the static and animated radio icon. All three elements end at row 14.
+void __real_lv_canvas_draw_text(lv_obj_t *, lv_coord_t, lv_coord_t, lv_coord_t,
+                                lv_draw_label_dsc_t *, const char *);
+void __wrap_lv_canvas_draw_text(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y, lv_coord_t width,
+                                lv_draw_label_dsc_t *style, const char *text) {
+    if (canvas == top_canvas && y == 0 && style->align == LV_TEXT_ALIGN_RIGHT &&
+        style->font == &lv_font_montserrat_16) {
+        if (!strcmp(text, LV_SYMBOL_WIFI)) {
+            lv_img_dsc_t *img = lv_canvas_get_img(canvas);
+            for (int row=0; row<20; row++)
+                for (int col=48; col<68; col++)
+                    if (wave_pixel(col,row,3))
+                        lv_img_buf_set_px_color(img,col,row,LVGL_FOREGROUND);
+            return;
+        }
+        lv_draw_label_dsc_t small = *style;
+        small.font = &lv_font_montserrat_12;
+        __real_lv_canvas_draw_text(canvas, x, 3, width-2, &small, text);
+        return;
+    }
+    __real_lv_canvas_draw_text(canvas, x, y, width, style, text);
 }

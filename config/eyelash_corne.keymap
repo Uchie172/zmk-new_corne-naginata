@@ -232,6 +232,15 @@
             bindings = <&macro_tap &out OUT_BLE &ng F16 &to LY_MAC &en_mode>;
         };
 
+        // Sadie Companion 用。Mac のまま USB を優先する。
+        select_mac_usb: select_mac_usb {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <80>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &out OUT_USB &ng F16 &to LY_MAC &en_mode>;
+        };
+
         // USB出力を優先し、Windowsの英数入力へ切り替える。
 
         select_win: select_win {
@@ -1159,14 +1168,14 @@
         // =====================================================================
         // Layer 7 : Settings
         // =====================================================================
-        // 左上（0）または右親指中央（46）でMac、右親指右端（47）でWindowsへ移動する。
+        // 右親指内側（45）でMac USB、左上（0）または右親指中央（46）でMac、右親指右端（47）でWindowsへ移動する。
 
         settings {
             bindings = <
                 &select_mac  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &none  &rgb_ug RGB_TOG  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &none  &none  &none
                 &none  &bt BT_DISC 0  &bt BT_DISC 1  &bt BT_DISC 2  &bt BT_DISC 3  &bt BT_DISC 4  &none  &none  &none  &rgb_ug RGB_HUI  &rgb_ug RGB_SAI  &rgb_ug RGB_BRI  &rgb_ug RGB_SPI  &none  &none
                 &none  &bt BT_CLR  &none  &none  &none  &none  &bootloader  &none  &rgb_ug RGB_HUD  &rgb_ug RGB_SAD  &rgb_ug RGB_BRD  &rgb_ug RGB_SPD  &none  &none
-                &bt BT_PRV  &bt BT_NXT  &none  &none  &select_mac  &select_win
+                &bt BT_PRV  &bt BT_NXT  &none  &select_mac_usb  &select_mac  &select_win
             >;
             sensor-bindings = <&rgb_enc>;
             label = "settings";

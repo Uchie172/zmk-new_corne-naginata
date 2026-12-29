@@ -13,13 +13,18 @@ int main(void) {
         }
     }
     for (unsigned bits = 0; bits < 256; bits++) {
-        assert(lock_pixel(bits, 55, 5) == !!(bits & 1));
+        assert(lock_pixel(bits, 55, 5) == false);
         assert(lock_pixel(bits, 2, 5) == !!(bits & 2));
-        assert(lock_pixel(bits, 55, 18) == !!(bits & 4));
+        assert(lock_pixel(bits, 55, 18) == false);
         for (int y = 0; y < 48; y++)
             for (int x = 0; x < 68; x++)
                 if (lock_pixel(bits,x,y))
                     assert(y < 35 && (x < 13 || x >= 55));
+    }
+    for (unsigned mode = 0; mode <= 4; ++mode) {
+        assert(ime_pixel(mode,0,0) == (mode > 0 && mode < 4));
+        assert(!ime_pixel(mode,17,0));
+        assert(!ime_pixel(mode,2,-1));
     }
     struct notice n = {0};
     assert(!notice_visible(n,0));

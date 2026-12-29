@@ -15,11 +15,11 @@ static inline bool sadie_pixel(int x, int y, int t) {
 }
 
 static inline bool wave_pixel(int x, int y, int arcs) {
-    int dx = x-57, dy = 16-y, r = dx*dx + dy*dy;
+    int dx = x-58, dy = 13-y, r = dx*dx + dy*dy;
     if (r <= 3) return true;
     if (dy < 0 || dx > dy || -dx > dy) return false;
     for (int i = 1; i <= arcs; i++) {
-        int radius = i*4+1;
+        int radius = i*3+1;
         if (r <= radius*radius && r > (radius-2)*(radius-2)) return true;
     }
     return false;

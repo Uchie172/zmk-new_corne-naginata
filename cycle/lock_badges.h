@@ -2,18 +2,26 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// HID LED report bits 0..2 = Num, Caps, Scroll. Inverted 11x11 badges.
 static inline bool lock_pixel(unsigned leds, int x, int y) {
-    static const uint8_t letters[][7] = {
-        {17,25,25,21,19,19,17}, // N
-        {14,17,16,16,16,17,14}, // C
-        {15,16,16,14,1,1,30},   // S
-    };
-    int index = x < 13 ? 1 : y >= 18 ? 2 : 0;
-    int col = x - (index == 1 ? 2 : 55);
-    if (index == 2) y -= 13;
-    if (y < 5 || y >= 16) return false;
-    if (col < 0 || col >= 11 || !(leds & (1u << index))) return false;
+    static const uint8_t caps[] = {14,17,16,16,16,17,14};
+    int col = x-2;
+    if (!(leds & 2) || y < 5 || y >= 16 || col < 0 || col >= 11) return false;
     return col < 3 || col > 7 || y < 7 || y > 13 ||
-           !(letters[index][y-7] & (16 >> (col-3)));
+           !(caps[y-7] & (16 >> (col-3)));
+}
+
+// 13x13 glyphs, centered in a 17x17 badge. Leave unknown input sources blank.
+static inline bool ime_pixel(unsigned mode, int x, int y) {
+    static const uint16_t rows[][13] = {
+        {0x00e0,0x01f0,0x01b0,0x0318,0x0318,0x060c,0x060c,
+         0x0ffe,0x0ffe,0x0c06,0x1803,0x1803,0x1803}, // A
+        {0x0100,0x0100,0x0ff8,0x0200,0x0220,0x03f8,0x066c,
+         0x0a62,0x12c2,0x1382,0x1304,0x0e18,0x0060}, // あ
+        {0,0x1fff,0x1fff,0x0006,0x00cc,0x00d8,0x00f0,
+         0x00c0,0x0180,0x0180,0x0300,0x0600,0x0c00}, // ア
+    };
+    if (!mode || mode > 3 || x < 0 || x >= 17 || y < 0 || y >= 17) return false;
+    if (!x || !y || x == 16 || y == 16) return true;
+    return x >= 2 && x < 15 && y >= 2 && y < 15 &&
+           (rows[mode-1][y-2] & (1u << (14-x)));
 }

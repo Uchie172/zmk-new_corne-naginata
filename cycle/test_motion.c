@@ -13,7 +13,7 @@ int main(void) {
                 }
             for (int i = 1; i <= 3; i++)
                 if (wave_pixel(x,y,i)) {
-                    assert(x >= 48 && y >= 0 && y < 20);
+                    assert(x >= 51 && x <= 65 && y >= 3 && y <= 14);
                     assert(wave_pixel(x,y,3));
                 }
         }

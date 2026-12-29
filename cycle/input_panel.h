@@ -3,6 +3,18 @@
 #include "boot_orbit.h"
 #include "layer_badge.h"
 
+#include "lock_badges.h"
+
+static void draw_mac_status(lv_obj_t *canvas, struct mac_status mac) {
+    char name[APP_LEN+1] = {0};
+    memcpy(name, mac.app, APP_LEN);
+    lv_draw_label_dsc_t label;
+    init_label_dsc(&label, LVGL_FOREGROUND, &lv_font_montserrat_12, LV_TEXT_ALIGN_CENTER);
+    if (lv_txt_get_width(name, strlen(name), label.font, 0, LV_TEXT_FLAG_NONE) > 66)
+        label.font = &lv_font_unscii_8;
+    lv_canvas_draw_text(canvas, 0, 16-label.font->line_height/2, 68, &label, name);
+}
+
 static int slide_offset;
 // The lower canvas is scratch space until the grid or layer label is painted.
 static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
@@ -28,7 +40,7 @@ static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
     }
 }
 
-static void draw_input(lv_obj_t *canvas, lv_color_t *scratch, int flags, int layer, bool grid) {
+static void draw_input(lv_obj_t *canvas, lv_color_t *scratch, int flags, int layer, bool grid, unsigned ime) {
     static lv_color_t buf[68 * 72];
     static lv_obj_t *input;
     if (!input) {
@@ -39,18 +51,40 @@ static void draw_input(lv_obj_t *canvas, lv_color_t *scratch, int flags, int lay
     }
     bool enabled = flags >= 0 && (flags & INPUT_NAG);
     lv_canvas_fill_bg(canvas, LVGL_BACKGROUND, LV_OPA_COVER);
+    bool paired = flags >= 0 && !(flags & INPUT_WIN) && ime;
+    lv_img_dsc_t *img = lv_canvas_get_img(canvas);
     if (enabled) {
-        lv_draw_rect_dsc_t ink;
-        init_rect_dsc(&ink, LVGL_FOREGROUND);
-        lv_canvas_draw_rect(canvas, 0, 0, 68, 20, &ink);
+        // Swept blade, collar and long shaft, centered with the IME glyph.
+        static const char shape[][37] = {
+            "                                   #",
+            "                                ### ",
+            "                            ####### ",
+            "                        ##########  ",
+            "                     ###########    ",
+            "                  ###########       ",
+            "                # ########          ",
+            "                ## ###              ",
+            "              ## ##                 ",
+            "            ####  #                 ",
+            "          ####                      ",
+            "        ####                        ",
+            "      ####                          ",
+            "    ####                            ",
+            "  ####                              ",
+            "####                                ",
+            "##                                  ",
+        };
+        for (int y = 0; y < ARRAY_SIZE(shape); ++y)
+            for (int x = 0; x < 36; ++x)
+                if (shape[y][x] == '#')
+                    lv_img_buf_set_px_color(img, (paired ? 6 : 16)+x, 1+y, LVGL_FOREGROUND);
     }
-    lv_draw_label_dsc_t text;
-    init_label_dsc(&text, enabled ? (LVGL_BACKGROUND) : (LVGL_FOREGROUND),
-                   &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
-    text.letter_space = -1;
-    int top = (20 - lv_font_montserrat_14.line_height)/2;
-    if (enabled) draw_bold_label(canvas, 0, top, 68, &text, "NAGI ON");
-    else lv_canvas_draw_text(canvas, 0, top, 68, &text, flags < 0 ? "NAGI --" : "NAGI OFF");
+    if (paired) {
+        for (int row=2; row<15; row++)
+            for (int col=2; col<15; col++)
+                if (ime_pixel(ime,col,row))
+                    lv_img_buf_set_px_color(img, (enabled ? 47 : 26)+col, 1+row, LVGL_FOREGROUND);
+    }
     if (grid) draw_layer_title(canvas, 22, layer);
     int frame = boot_frame(flags >= 0 && !grid);
     int start = grid ? 30 : 46;

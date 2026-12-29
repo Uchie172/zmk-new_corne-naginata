@@ -61,7 +61,7 @@ static void draw_logo(struct k_work *work) {
                zmk_keymap_layer_active(DT_INST_PROP(0, windows_nag_layer));
     unsigned raw = zmk_hid_get_explicit_mods();
     unsigned mods = (raw | (raw >> 4)) & 15;
-    unsigned leds = zmk_hid_indicators_get_current_profile() & 7;
+    unsigned leds = zmk_hid_indicators_get_current_profile() & 2;
     static unsigned last_mods, last_leds;
     static bool last;
     static int previous_frame = -1;
@@ -105,6 +105,7 @@ static void draw_logo(struct k_work *work) {
                 } else ink |= orbit_pixel(x, y-2, frame, false);
             }
             ink |= lock_pixel(leds, x, y);
+
             pixels[x * HEIGHT + HEIGHT - 1 - y] = ink ? (LVGL_FOREGROUND) : (LVGL_BACKGROUND);
         }
     }

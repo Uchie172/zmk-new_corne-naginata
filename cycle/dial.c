@@ -23,6 +23,8 @@
 
 #include <zmk/hid.h>
 
+static struct mac_status host;
+static atomic_t volume_level = ATOMIC_INIT(AUDIO_OFFLINE);
 static struct menu menu;
 static struct k_spinlock lock;
 static const uint8_t fn_layers[] = DT_INST_PROP(0, fn_layers);
@@ -33,8 +35,9 @@ static lv_obj_t *panel;
 struct dial_state dial_current(void) {
     k_spinlock_key_t key = k_spin_lock(&lock);
     struct menu m = menu;
+    struct mac_status mac = host;
     k_spin_unlock(&lock, key);
-    struct dial_state state = {.base = m.mode, .action = m.mode};
+    struct dial_state state = {.base = m.mode, .action = m.mode, .mac = mac};
     state.flags = input_mode(zmk_keymap_layer_active(DT_INST_PROP(0, windows_layer)),
                              zmk_keymap_layer_active(DT_INST_PROP(0, windows_nag_layer)),
                              zmk_keymap_layer_active(DT_INST_PROP(0, mac_nag_layer)));
@@ -59,6 +62,10 @@ struct dial_state dial_current(void) {
 #define WIN_NAV DT_PROP_BY_IDX(DT_NODELABEL(win_nav_cycle), reset_layers, 0)
 static atomic_t mac_tile, win_tile;
 static void refresh(void);
+#include "volume_overlay.h"
+#if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
+#include "clock_rpc.h"
+#endif
 
 void tile_preview_update(uint8_t layer, unsigned cursor) {
     if (layer != MAC_NAV && layer != WIN_NAV) return;
@@ -181,8 +188,11 @@ static void draw_profiles(void) {
         draw_num_grid(panel, false, flags & INPUT_SHIFT, flags & INPUT_NAG);
     } else if (current.action == TILE) {
         draw_tile();
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
     } else {
+#if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
+        draw_clock();
+#endif
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
         draw_rgb_notice();
 #endif
     }
@@ -198,7 +208,8 @@ static void draw_dial_badge(void) {
     static lv_color_t footer[68 * 24];
     static lv_obj_t *badge;
     static unsigned previous;
-    unsigned action = dial_current().action;
+    struct dial_state state = dial_current();
+    unsigned action = state.action;
     if (badge && previous == action) return;
     if (!badge) {
         badge = lv_canvas_create(lv_scr_act());
@@ -217,8 +228,8 @@ static void draw_dial_badge(void) {
     lv_canvas_draw_rect(panel, 1, 1, 66, 22, &ink);
     lv_draw_label_dsc_t label;
     init_label_dsc(&label, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
-    draw_bold_label(panel, 2, (24 - lv_font_montserrat_14.line_height) / 2,
-                    64, &label, labels[action]);
+    const char *text = labels[action];
+    draw_bold_label(panel, 2, (24 - label.font->line_height)/2, 64, &label, text);
     for (int y = 0; y < 24; y++)
         for (int x = 0; x < 68; x++)
             footer[x * 24 + 23 - y] = pixels[y * 68 + x];
@@ -235,6 +246,7 @@ static void render(struct k_work *work) {
         lv_canvas_set_buffer(panel, pixels, 68, 68, LV_IMG_CF_TRUE_COLOR);
         lv_obj_align(panel, LV_ALIGN_TOP_LEFT, 24, 0);
     }
+    draw_volume();
     draw_dial_badge();
     lv_canvas_fill_bg(panel, LVGL_BACKGROUND, LV_OPA_COVER);
     if (m.page == CLOSED) {
@@ -280,6 +292,10 @@ static void refresh(void) {
 }
 
 static int profile_changed(const zmk_event_t *eh) {
+#if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
+    // The clock can keep running, but the last Mac input source belongs to one host.
+    if (as_zmk_endpoint_changed(eh)) set_host((struct mac_status){0}, AUDIO_OFFLINE);
+#endif
     if (zmk_display_is_initialized()) refresh();
     return ZMK_EV_EVENT_BUBBLE;
 }
@@ -344,7 +360,10 @@ static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_eve
     case PAGE_KEYS: code = back ? PG_UP : PAGE_DOWN; break;
     case TRACK: code = back ? C_PREV : C_NEXT; break;
     case ZOOM: code = win ? (back ? LC(MINUS) : LC(PLUS)) : (back ? LG(MINUS) : LG(PLUS)); break;
-    default: code = back ? C_VOLUME_DOWN : C_VOLUME_UP; break;
+    default:
+        if (!win) volume_turn();
+        code = back ? C_VOLUME_DOWN : C_VOLUME_UP;
+        break;
     }
     held[action] = code;
     return raise_zmk_keycode_state_changed_from_encoded(code, true, e.timestamp);

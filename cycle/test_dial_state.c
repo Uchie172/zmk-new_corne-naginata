@@ -3,7 +3,7 @@
 #include "dial_state.h"
 
 int main(void) {
-    assert(sizeof(struct dial_state) == 4);
+    assert(sizeof(struct dial_state) == 13);
     for (int i = 0; i < 256; i++)
         assert(dial_valid((struct dial_state){.layer=i}) == (i <= 16));
     assert(input_mode(0,0,0) == 0);
