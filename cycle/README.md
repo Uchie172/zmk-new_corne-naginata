@@ -1,6 +1,18 @@
-# Cycle v0.2.3 — Universal v8.1
+# Cycle + nice!view v0.4 — Universal v8.1
 
 Mac NAV と Windows NAV に独立した Cycle を割り当てます。通常時の音量と NAV + M は従来どおりです。
+
+## 左の nice!view とエンコーダー
+
+Mac / Windows の FN（右親指の Backspace 長押し）を保持してエンコーダーを押すと、中央の Bluetooth 表示が MENU に変わります。FN は確定まで保持してください。
+
+1. 回転で DIAL または BT を選び、押して開きます。初期選択は DIAL です。
+2. 回転で候補を選びます。ここで FN を離すとキャンセルします。
+3. 押して SET が出たら FN を離します。通常の表示に戻ります。
+
+DIAL は通常レイヤーでの回転を変更します。VOL は音量、PAGE はページ送り、ZOOM は Mac の Command または Windows の Ctrl と +/-、TRACK は次曲・前曲です。初期値は VOL、左右の OS で共通、再起動で VOL に戻ります。通常時の押し込みはミュートのままです。薙刀式や NUM、NAV、メニューを開く前の FN は各レイヤー固有の回転操作を維持します。
+
+BT 1〜5 は ZMK のプロファイル 0〜4 です。ONLINE は接続中、PAIRED は登録済み、EMPTY は未登録です。SET はプロファイルの選択を表し、接続完了を保証しません。USB / BLE の出力先は変更しません。動作確認は現在の番号のまま確定するか、候補を回して FN を離すところから始めてください。
 
 ## macOS の準備
 
@@ -27,7 +39,7 @@ Mac NAV と Windows NAV に独立した Cycle を割り当てます。通常時�
 - NAV を離して再度保持し、最初の時計回りで 1、最初の逆回りで 4。1ステップごとに即時実行します。
 - Mac NAV で小さなウインドウの長押し中央配置と短押し最大化を確認します。
 - NUM を保持して拡大後に押し込むと、Mac は ⌘0、Windows は Ctrl+0 を送ります。復帰する倍率はアプリの設定によります。
-- Windows NAV は英数入力で時計回り4回、反時計回り2回で abcacb。
+- Windows NAV は Win+Z の後に 250ms 待ち、候補 1〜3 を循環します。候補内容は Windows 側で変わります。
 
 ## 実装
 
@@ -41,4 +53,6 @@ Mac NAV と Windows NAV に独立した Cycle を割り当てます。通常時�
 mkdir -p build
 cc -std=c11 -Wall -Werror cycle/test_cursor.c -o build/test_cursor
 ./build/test_cursor
+cc -std=c11 -Wall -Wextra -Werror cycle/test_menu.c -o build/test_menu
+./build/test_menu
 ```

@@ -1,0 +1,10 @@
+description: nice!view encoder selector
+compatible: "uchie,dial"
+include: one_param.yaml
+properties:
+  fn-layers:
+    type: array
+    required: true
+  windows-layer:
+    type: int
+    required: true
