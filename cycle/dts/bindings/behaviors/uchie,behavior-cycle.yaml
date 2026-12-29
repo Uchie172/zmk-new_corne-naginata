@@ -1,0 +1,10 @@
+description: Cycle through bindings with 0 for next and 1 for previous
+compatible: "uchie,behavior-cycle"
+include: one_param.yaml
+properties:
+  bindings:
+    type: phandle-array
+    required: true
+  reset-layers:
+    type: array
+    required: true

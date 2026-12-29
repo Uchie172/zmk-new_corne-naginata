@@ -707,6 +707,20 @@
         // Encoder
         // ---------------------------------------------------------------------
 
+        nav_cycle: nav_cycle {
+            compatible = "uchie,behavior-cycle";
+            #binding-cells = <1>;
+            reset-layers = <LY_NAV LY_WIN_NAV>;
+            bindings = <&kp A>, <&kp B>, <&kp C>;
+        };
+
+        cycle_enc: cycle_enc {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&nav_cycle 0>, <&nav_cycle 1>;
+            tap-ms = <10>;
+        };
+
         rgb_enc: rgb_enc {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
@@ -1031,7 +1045,7 @@
                 &none  &kp LA(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LA(RIGHT)  &none  &none  &kp LG(LA(N))  &mac_next_app  &kp LG(LA(H))  &kp LA(LC(LG(PERIOD)))  &kp LA(LC(LG(N)))  &none
                 &none  &none  &none  &none  &none  &none
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&cycle_enc>;
             label = "nav";
         };
 
@@ -1168,7 +1182,7 @@
                 &none  &kp LC(LEFT)  &none  &none  &kp PAGE_DOWN  &kp LC(RIGHT)  &none  &none  &kp LG(N)  &win_next_app  &none  &none  &none  &none
                 &none  &kp LSHIFT  &none  &none  &none  &none
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&cycle_enc>;
             label = "win_nav";
         };
 

@@ -1,3 +1,5 @@
 build:
+  cmake: cycle
   settings:
-     board_root: .
+    board_root: .
+    dts_root: cycle
