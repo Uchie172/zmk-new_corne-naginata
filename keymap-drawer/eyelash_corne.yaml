@@ -182,7 +182,7 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - '&dial 4'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Sft+Gui+1
   - Sft+Gui+2
@@ -231,7 +231,7 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - PgDn
   - Alt+$$mdi:arrow-right-bold$$
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: Alt+Ctl+Gui+., h: Alt+Ctl+Gui+L}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+Alt+N
   - {t: '&mac_first_m', s: '$$mdi:keyboard-tab$$'}
@@ -574,7 +574,7 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - '&dial 4'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -623,7 +623,7 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - PgDn
   - Ctl+$$mdi:arrow-right-bold$$
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: 'Gui+$$mdi:arrow-up-bold$$', h: 'Gui+$$mdi:arrow-down-bold$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+N
   - {t: '&win_first_m', s: '$$mdi:keyboard-tab$$'}
