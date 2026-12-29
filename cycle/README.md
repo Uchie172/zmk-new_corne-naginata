@@ -1,4 +1,4 @@
-# Cycle + nice!view v0.5.1 — Universal v8.1
+# Cycle + nice!view v0.5.2 — Universal v8.1
 
 Mac NAV と Windows NAV に独立した Cycle を割り当てます。通常時の音量と NAV + M は従来どおりです。
 
@@ -80,3 +80,7 @@ cc -std=c11 -Wall -Werror cycle/test_dial_state.c -o build/test_dial_state
 ## v0.5.1 左側のOSロゴ
 
 WPMグラフの位置に、キー配列で選択したOSのマークを表示します。Windows通常・薙刀式は窓、それ以外はリンゴです。接続先のOSを自動検出する機能ではありません。v0.5の右側と組み合わせて使えます。
+
+## v0.5.2 左右の電池残量
+
+左右とも上段に自分のZMK推定残量を0〜100%で表示します。稲妻はUSB給電の表示です。起動直後は測定値が届くまで一時的に0%を表示することがあります。電池マークの描画だけをリンク時に差し替え、左右の通信内容は変更していません。
