@@ -15,5 +15,12 @@ endif()
 # Both stock nice!view widgets call draw_battery before rotating their top canvas.
 if(CONFIG_NICE_VIEW_WIDGET_STATUS AND CONFIG_ZMK_BATTERY)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/battery_percent.c)
-  zephyr_ld_options(-Wl,--wrap=draw_battery)
+  zephyr_ld_options(-Wl,--wrap=draw_battery,--wrap=init_label_dsc)
+endif()
+
+if(CONFIG_NICE_VIEW_WIDGET_STATUS AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_RGB_UNDERGLOW)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/notice_hooks.c)
+  foreach(command on off select_effect set_hsb change_spd)
+    zephyr_ld_options(-Wl,--wrap=zmk_rgb_underglow_${command})
+  endforeach()
 endif()

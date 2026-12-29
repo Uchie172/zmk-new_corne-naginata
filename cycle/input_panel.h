@@ -1,51 +1,68 @@
 #pragma once
 #include "logo.h"
+#include "boot_orbit.h"
+#include "layer_badge.h"
 
-// 4x7 glyphs rendered at 2x. NAG and the state have separate spacing.
-static const uint8_t letters[][7] = {
-    {9,9,13,15,11,9,9}, // N
-    {6,9,9,15,9,9,9},   // A
-    {7,8,8,11,9,9,7},   // G
-    {6,9,9,9,9,9,6},    // O
-    {15,8,8,14,8,8,8},  // F
-    {0,0,0,15,0,0,0},   // -
-};
-
-static bool input_text(int x, int y, int flags) {
-    const uint8_t on[] = {0,1,2,3,0};
-    const uint8_t off[] = {0,1,2,3,4,4};
-    const uint8_t unknown[] = {0,1,2,5,5};
-    bool enabled = flags >= 0 && (flags & INPUT_NAG);
-    const uint8_t *text = flags < 0 ? unknown : enabled ? on : off;
-    int count = flags < 0 || enabled ? 5 : 6;
-    int pos = x - (count == 6 ? 3 : 8);
-    if (pos >= 30 && pos < 34) return false;
-    if (pos >= 34) pos -= 4;
-    if (pos < 0 || pos >= count * 10 || pos % 10 >= 8) return false;
-    return letters[text[pos / 10]][y / 2] & (8 >> ((pos % 10) / 2));
+static int slide_offset;
+// The lower canvas is scratch space until the grid or layer label is painted.
+static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
+    bool active = layer >= 0 && layer_inverted(layer);
+    if (active) {
+        lv_draw_rect_dsc_t ink;
+        init_rect_dsc(&ink, LVGL_FOREGROUND);
+        lv_canvas_draw_rect(canvas, 0, y, 68, 20, &ink);
+    }
+    lv_draw_label_dsc_t text;
+    init_label_dsc(&text, active ? (LVGL_BACKGROUND) : (LVGL_FOREGROUND),
+                   &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
+    const char *title = layer >= 0 ? layer_badge(layer) :
+        (zmk_split_bt_peripheral_is_connected() ? "SYNC" : "OFF");
+    draw_bold_label(canvas, 0, y + (20 - lv_font_montserrat_14.line_height)/2, 68, &text, title);
+    if (slide_offset) {
+        lv_color_t *data = (lv_color_t *)lv_canvas_get_img(canvas)->data;
+        for (int row = y; row < y+20; row++) {
+            lv_color_t *line = data + row*68;
+            for (int x = 67; x >= 0; x--)
+                line[x] = x >= slide_offset ? line[x-slide_offset] : (LVGL_BACKGROUND);
+        }
+    }
 }
 
-// Cover exactly the 72 rows between the battery and the DIAL widget.
-static void draw_input(int flags) {
+static void draw_input(lv_obj_t *canvas, lv_color_t *scratch, int flags, int layer, bool grid) {
     static lv_color_t buf[68 * 72];
     static lv_obj_t *input;
-    static int last = -2;
-    if (last == flags) return;
     if (!input) {
         input = lv_canvas_create(lv_scr_act());
         if (!input) return;
         lv_canvas_set_buffer(input, buf, 72, 68, LV_IMG_CF_TRUE_COLOR);
         lv_obj_align(input, LV_ALIGN_TOP_LEFT, 68, 0);
     }
-    last = flags;
+    bool enabled = flags >= 0 && (flags & INPUT_NAG);
+    lv_canvas_fill_bg(canvas, LVGL_BACKGROUND, LV_OPA_COVER);
+    if (enabled) {
+        lv_draw_rect_dsc_t ink;
+        init_rect_dsc(&ink, LVGL_FOREGROUND);
+        lv_canvas_draw_rect(canvas, 0, 0, 68, 20, &ink);
+    }
+    lv_draw_label_dsc_t text;
+    init_label_dsc(&text, enabled ? (LVGL_BACKGROUND) : (LVGL_FOREGROUND),
+                   &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
+    text.letter_space = -1;
+    int top = (20 - lv_font_montserrat_14.line_height)/2;
+    if (enabled) draw_bold_label(canvas, 0, top, 68, &text, "NAGI ON");
+    else lv_canvas_draw_text(canvas, 0, top, 68, &text, flags < 0 ? "NAGI --" : "NAGI OFF");
+    if (grid) draw_layer_title(canvas, 22, layer);
+    int frame = boot_frame(flags >= 0 && !grid);
+    int start = grid ? 30 : 46;
     for (int y = 0; y < 72; y++) {
         for (int x = 0; x < 68; x++) {
-            bool ink = flags >= 0 && logo_pixel(x, y, flags & INPUT_WIN);
-            if (y >= 46 && y < 68) {
-                bool text = y >= 50 && y < 64 && input_text(x, y - 50, flags);
-                ink = flags >= 0 && (flags & INPUT_NAG) ? !text : text;
-            }
-            buf[x * 72 + 71 - y] = ink ? (LVGL_FOREGROUND) : (LVGL_BACKGROUND);
+            int u = grid ? (x - 34)*4/3 + 34 : x;
+            int v = grid ? y*4/3 + 4 : y;
+            bool ink = flags >= 0 && y < start && logo_pixel(u, v, flags & INPUT_WIN);
+            if (frame < 0) ink = sadie_pixel(x, y, frame + SADIE_FRAMES);
+            else if (frame < ORBIT_END) ink |= orbit_pixel(x, y, frame, true);
+            buf[x*72 + 71-y] = y >= start ? scratch[(y-start)*68 + x] :
+                                  ink ? (LVGL_FOREGROUND) : (LVGL_BACKGROUND);
         }
     }
     lv_obj_invalidate(input);

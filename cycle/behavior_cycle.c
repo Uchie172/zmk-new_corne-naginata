@@ -5,6 +5,7 @@
 #include <zmk/keymap.h>
 #include <zmk/events/layer_state_changed.h>
 #include "cursor.h"
+#include "tile_preview.h"
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 struct cycle {
@@ -23,7 +24,13 @@ static int cycle_press(struct zmk_behavior_binding *binding, struct zmk_behavior
         return -EINVAL;
     }
     c->held = &c->choices[cycle_step(&c->cursor, c->count, binding->param1)];
-    return zmk_behavior_invoke_binding(c->held, event, true);
+    int result = zmk_behavior_invoke_binding(c->held, event, true);
+#if IS_ENABLED(CONFIG_NICE_VIEW_WIDGET_STATUS)
+    if (result >= 0 && c->layer_count == 1 && zmk_keymap_layer_active(c->layers[0])) {
+        tile_preview_update(c->layers[0], c->cursor);
+    }
+#endif
+    return result;
 }
 
 static int cycle_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
@@ -64,6 +71,9 @@ static int cycle_layer(const zmk_event_t *eh) {
         for (size_t j = 0; j < c->layer_count; j++) {
             if (ev->layer == c->layers[j]) {
                 c->cursor = 0;
+#if IS_ENABLED(CONFIG_NICE_VIEW_WIDGET_STATUS)
+                tile_preview_update(ev->layer, 0);
+#endif
                 break;
             }
         }

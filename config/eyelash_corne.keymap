@@ -1070,7 +1070,7 @@
 &shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &kp K_MUTE              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                                    &ng_cmd 0 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&base_dial>;
             label = "Naginata";
         };
 
@@ -1202,7 +1202,7 @@
                 &shcap  &ng Z  &ng X  &ng C  &ng V  &ng B  &kp K_MUTE  &kp DOWN  &ng N  &ng M  &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                 &win_control 0 0  &ng SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
             >;
-            sensor-bindings = <&inc_dec_kp SPACE LS(SPACE)>;
+            sensor-bindings = <&base_dial>;
             label = "win_nag";
         };
 
