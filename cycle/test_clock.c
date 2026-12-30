@@ -22,6 +22,11 @@ int main(void) {
     assert(clock.synced==100);
     date_read(clock,1100,buf);
     assert(!buf[0]);
+    uint8_t wed[] = {2,23,59,59,26,12,29};
+    assert(set_time_packet(&clock,wed,7,0));
+    struct sadie_time midnight = rolled_time(clock,1000);
+    date_read(midnight,1000,buf);
+    assert(!strcmp(buf,"12/30 WED") && midnight.seconds==0);
     uint8_t date[] = {2,23,59,59,24,2,28};
     assert(set_time_packet(&clock,date,7,0));
     date_read(clock,1000,buf);

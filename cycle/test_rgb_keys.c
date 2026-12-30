@@ -24,6 +24,11 @@ int main(void) {
     assert(step(true, num) == BLACKOUT);
     assert(step(true, num) == LAYER_COLOR);
     assert(step(true, 0) == BASE_EFFECT && b == 30);
+    assert(step(true,LAYER_DARK)==BLACKOUT);
+    assert(step(true,LAYER_DARK)==BLACKOUT && b==30);
+    assert(step(true,0)==BASE_EFFECT && b==30);
+    assert(step(true,layer_color(5,false))==BLACKOUT);
+    assert(step(true,layer_color(5,false))==LAYER_COLOR);
     assert(step(false, num) == BLACKOUT);
     assert(step(true, num) == BLACKOUT && b == 10);
     assert(step(true, num) == LAYER_COLOR);

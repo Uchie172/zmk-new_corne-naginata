@@ -96,6 +96,10 @@ struct ClockExchange {
     let host: HostStatus
     private var buffer = Bytes(), reading = false, escaped = false
     private var index: Int?
+    private var sequence = 0
+    private var image = Bytes()
+    private var offset = 0
+    private var music = false
     private var sent: Date?
     private(set) var confirmed: Date?
     init(id: Int = Int.random(in: 1...126), host: HostStatus) { self.id = id; self.host = host }
@@ -111,7 +115,7 @@ struct ClockExchange {
                 reading = false
                 guard let response = try Message(buffer).first(1) else { continue }
                 let reply = try Message(response)
-                guard reply.numbers[1] == (index == nil ? id : id+1) else { continue }
+                guard reply.numbers[1] == id + sequence else { continue }
                 guard let custom = reply.first(100) else {
                     throw index == nil ? SyncError.firmware : SyncError.rejected
                 }
@@ -119,6 +123,16 @@ struct ClockExchange {
                 if let index {
                     guard let ack = body.first(2), try (Message(ack).numbers[1] ?? 0) == index
                         else { throw SyncError.rejected }
+                    if music && sequence == 1 && (try? Message(ack).first(2)) == [1],
+                       let track = host.playing { image = track.image }
+                    if offset < image.count {
+                        let end = min(offset+124, image.count)
+                        let chunk: Bytes = [8, UInt8(offset%256), UInt8(offset/256)] + image[offset..<end]
+                        offset = end
+                        sequence += 1
+                        let target: Bytes = index == 0 ? [] : [8] + varint(index)
+                        return requestFrame(id: id+sequence, method: 2, body: target + field(2, chunk))
+                    }
                     confirmed = sent
                     return nil
                 }
@@ -127,7 +141,10 @@ struct ClockExchange {
                     let info = try Message(entry)
                     let legacy = info.first(2) == Bytes("sadie_clock".utf8)
                     let panel = info.first(2) == Bytes("sadie_panel".utf8)
-                    guard legacy || panel || info.first(2) == Bytes("sadie_host".utf8) else { continue }
+                    let smart = info.first(2) == Bytes("sadie_smart".utf8)
+                    let view = info.first(2) == Bytes("sadie_view".utf8)
+                    music = view || info.first(2) == Bytes("sadie_music".utf8)
+                    guard music || smart || legacy || panel || info.first(2) == Bytes("sadie_host".utf8) else { continue }
                     let idx = info.numbers[1] ?? 0
                     guard idx < 256 else { throw SyncError.invalid }
                     index = idx
@@ -141,6 +158,14 @@ struct ClockExchange {
                                          UInt8(year-2000), UInt8(c.month!), UInt8(c.day!)] + host.bytes
                     // Keep installed v0.3 firmware usable while both halves are updated.
                     if legacy { packet = [3] + packet[1...7] }
+                    sequence = 1
+                    if music {
+                        packet[0] = 7
+                        packet.append(host.profile.rawValue)
+                        packet += host.playing?.token ?? [0,0,0,0]
+                        if view { packet += host.app.utf8.prefix(64).dropFirst(8) }
+                    }
+                    if smart { packet[0] = 6; packet += host.smartBytes }
                     if panel {
                         packet[0] = 5
                         packet += host.hostBytes

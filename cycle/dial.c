@@ -12,10 +12,10 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <dt-bindings/zmk/keys.h>
 #include "util.h"
-#include "bold_label.h"
 #include "dial_state.h"
 #include "tile_preview.h"
-#include "num_grid.h"
+#include "guide.h"
+#include <zmk/endpoints.h>
 #include "option_grid.h"
 #include "notice.h"
 
@@ -28,7 +28,7 @@ static atomic_t volume_level = ATOMIC_INIT(AUDIO_OFFLINE);
 static struct menu menu;
 static struct k_spinlock lock;
 static const uint8_t fn_layers[] = DT_INST_PROP(0, fn_layers);
-static const char *const names[] = {"VOL", "PAGE", "ZOOM", "TRACK"};
+static const char *const names[] = {"VOL", "PAGE", "ZOOM", "TRACK", "AUTO"};
 static lv_color_t pixels[CANVAS_SIZE * CANVAS_SIZE];
 static lv_obj_t *panel;
 
@@ -50,6 +50,7 @@ struct dial_state dial_current(void) {
         if (action >= 0) {
             state.action = action;
             unsigned mods = zmk_hid_get_explicit_mods();
+            if (mods) state.flags |= INPUT_MOD;
             state.flags = grid_flags(state.flags, id, mods & (MOD_LALT | MOD_RALT),
                                      mods & (MOD_LSFT | MOD_RSFT));
             break;
@@ -62,10 +63,10 @@ struct dial_state dial_current(void) {
 #define WIN_NAV DT_PROP_BY_IDX(DT_NODELABEL(win_nav_cycle), reset_layers, 0)
 static atomic_t mac_tile, win_tile;
 static void refresh(void);
-#include "volume_overlay.h"
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
 #include "clock_rpc.h"
 #endif
+#include "volume_overlay.h"
 
 void tile_preview_update(uint8_t layer, unsigned cursor) {
     if (layer != MAC_NAV && layer != WIN_NAV) return;
@@ -126,13 +127,13 @@ void show_notice(enum notice_kind kind) {
     if (zmk_display_is_initialized()) refresh();
 }
 
-static void draw_rgb_notice(void) {
+static bool draw_rgb_notice(void) {
     k_spinlock_key_t key = k_spin_lock(&lock);
     struct notice n = rgb_notice;
     k_spin_unlock(&lock, key);
-    if (!notice_visible(n, k_uptime_get())) return;
+    if (!notice_visible(n, k_uptime_get())) return false;
     bool on;
-    if (zmk_rgb_underglow_get_state(&on)) return;
+    if (zmk_rgb_underglow_get_state(&on)) return false;
     static const char *const effects[] = {"SOLID", "BREATHE", "SPECTRUM", "SWIRL"};
     unsigned effect = zmk_rgb_underglow_calc_effect(0);
     const char *mode = effect < ARRAY_SIZE(effects) ? effects[effect] : "RGB";
@@ -158,39 +159,63 @@ static void draw_rgb_notice(void) {
         lv_canvas_draw_rect(panel, 14, y+1, 52, 7, &paper);
         if (width) lv_canvas_draw_rect(panel, 15, y+2, width, 5, &ink);
     }
+    return true;
 }
 #endif
 
-// The Fn menu and the idle profile strip share one canvas and one display queue.
-static void draw_profiles(void) {
+void logo_layout(bool small);
+static lv_obj_t *transport;
+// Copy the transport row out of the scratch canvas before painting the app name.
+static void draw_profiles(bool compact) {
     BUILD_ASSERT(ZMK_BLE_PROFILE_COUNT == 5);
-    lv_draw_rect_dsc_t ink;
-    lv_draw_label_dsc_t normal, selected;
-    init_rect_dsc(&ink, LVGL_FOREGROUND);
-    init_label_dsc(&normal, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
-    init_label_dsc(&selected, LVGL_BACKGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
-    int active = zmk_ble_active_profile_index();
-    for (int i = 0; i < 5; ++i) {
-        int x = 2 + 13 * i;
-        char digit[] = {(char)('1' + i), 0};
-        if (active == i) lv_canvas_draw_rect(panel, x, 2, 12, 19, &ink);
-        draw_bold_label(panel, x, 3, 12, active == i ? &selected : &normal, digit);
-        if (zmk_ble_profile_is_connected(i)) {
-            lv_canvas_draw_rect(panel, x + 1, 23, 10, 2, &ink);
-        } else if (!zmk_ble_profile_is_open(i)) {
-            for (int j = 1; j < 11; j += 4)
-                lv_canvas_draw_rect(panel, x + j, 23, 2, 2, &ink);
-        }
+    lv_draw_rect_dsc_t ink,paper;
+    init_rect_dsc(&ink,LVGL_FOREGROUND);
+    init_rect_dsc(&paper,LVGL_BACKGROUND);
+    lv_draw_label_dsc_t label;
+    init_label_dsc(&label,LVGL_FOREGROUND,&lv_font_montserrat_14,LV_TEXT_ALIGN_CENTER);
+    int active=zmk_ble_active_profile_index();
+    bool usb=zmk_endpoints_selected().transport==ZMK_TRANSPORT_USB;
+    static lv_color_t row[20*68];
+    if (!transport) {
+        transport=lv_canvas_create(lv_scr_act());
+        if (!transport) return;
+        lv_canvas_set_buffer(transport,row,20,68,LV_IMG_CF_TRUE_COLOR);
+        lv_obj_align(transport,LV_ALIGN_TOP_LEFT,120,0);
+        if (compact) lv_obj_add_flag(transport,LV_OBJ_FLAG_HIDDEN);
     }
-    struct dial_state current = dial_current();
-    unsigned flags = current.flags;
-    if (flags & INPUT_NUM) {
-        draw_num_grid(panel, false, flags & INPUT_SHIFT, flags & INPUT_NAG);
-    } else if (current.action == TILE) {
-        draw_tile();
-    } else {
+    label.font=&lv_font_montserrat_12;
+    lv_canvas_draw_text(panel,0,2,usb ? 68 : 27,&label,usb ? "USB" : "BLE");
+    if (!usb) for (int i=0;i<5;i++) {
+        lv_canvas_draw_rect(panel,29+8*i,7,6,6,&ink);
+        if (active!=i) lv_canvas_draw_rect(panel,30+8*i,8,4,4,&paper);
+    }
+    blit_rows(row,20,0,pixels,20);
+    lv_obj_invalidate(transport);
+    lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
+    label.font=&lv_font_montserrat_14;
+    struct dial_state current=dial_current();
+    if (current.action==TILE) draw_tile();
+    else {
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
-        draw_clock();
+        char name[sizeof(app_name)];
+        k_spinlock_key_t key=k_spin_lock(&lock);
+        memcpy(name,app_name,sizeof(name));
+        k_spin_unlock(&lock,key);
+        static char previous[sizeof(name)];
+        static int64_t start;
+        if (strcmp(name,previous)) {
+            memcpy(previous,name,sizeof(name));
+            start=k_uptime_get();
+        }
+        if (!(current.flags & INPUT_WIN) && name[0]) {
+            int width=lv_txt_get_width(name,strlen(name),label.font,0,LV_TEXT_FLAG_NONE);
+            if (width>64) {
+                label.align=LV_TEXT_ALIGN_LEFT;
+                int offset=music_offset(width,k_uptime_get()-start);
+                lv_canvas_draw_text(panel,2-offset,35,width+2,&label,name);
+                k_work_reschedule(&clock_work,K_MSEC(MUSIC_FRAME_MS));
+            } else lv_canvas_draw_text(panel,0,35,68,&label,name);
+        }
 #endif
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
         draw_rgb_notice();
@@ -203,21 +228,23 @@ static void draw_profiles(void) {
 // as scratch space before painting its contents, then rotate into the footer.
 static void draw_dial_badge(void) {
     static const char *const labels[ACTION_COUNT] = {
-        "VOL", "PAGE", "ZOOM", "TRACK", "SPACE", "TILE", "ARROW", "RGB", "MENU"
+        "VOL", "PAGE", "ZOOM", "TRACK", "AUTO", "SPACE", "TILE", "SEEK", "RGB", "MENU"
     };
     static lv_color_t footer[68 * 24];
     static lv_obj_t *badge;
     static unsigned previous;
     struct dial_state state = dial_current();
     unsigned action = state.action;
-    if (badge && previous == action) return;
+    unsigned profile = (state.flags & INPUT_WIN) ? APP_OTHER : state.mac.profile;
+    unsigned badge_id = action == SMART_DIAL ? action + profile*ACTION_COUNT : action;
+    if (badge && previous == badge_id) return;
     if (!badge) {
         badge = lv_canvas_create(lv_scr_act());
         if (!badge) return;
         lv_canvas_set_buffer(badge, footer, 24, 68, LV_IMG_CF_TRUE_COLOR);
         lv_obj_align(badge, LV_ALIGN_TOP_LEFT, 0, 0);
     }
-    previous = action;
+    previous = badge_id;
     lv_canvas_fill_bg(panel, LVGL_BACKGROUND, LV_OPA_COVER);
     lv_draw_rect_dsc_t ink;
     init_rect_dsc(&ink, LVGL_FOREGROUND);
@@ -228,8 +255,19 @@ static void draw_dial_badge(void) {
     lv_canvas_draw_rect(panel, 1, 1, 66, 22, &ink);
     lv_draw_label_dsc_t label;
     init_label_dsc(&label, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
-    const char *text = labels[action];
-    draw_bold_label(panel, 2, (24 - label.font->line_height)/2, 64, &label, text);
+    const char *text = action == SMART_DIAL ? smart_name(profile) : labels[action];
+    if (action == SMART_DIAL) lv_canvas_draw_rect(panel, 4, 5, 3, 14, &ink);
+    if (action==BRIGHT) {
+        label.font=&lv_font_unscii_8;
+        label.letter_space=-1;
+        lv_canvas_draw_text(panel,2,3,64,&label,"RGB BRT");
+        settings_text(pixels,12,13,"HOLD 1.5s FW");
+    } else if (action==ARROWS) {
+        label.font=&lv_font_unscii_8;
+        label.letter_space=-1;
+        lv_canvas_draw_text(panel,2,3,64,&label,"SEEK 15s");
+        lv_canvas_draw_text(panel,2,13,64,&label,"PUSH Play");
+    } else lv_canvas_draw_text(panel, 2, (24 - label.font->line_height)/2, 64, &label, text);
     for (int y = 0; y < 24; y++)
         for (int x = 0; x < 68; x++)
             footer[x * 24 + 23 - y] = pixels[y * 68 + x];
@@ -246,8 +284,21 @@ static void render(struct k_work *work) {
         lv_canvas_set_buffer(panel, pixels, 68, 68, LV_IMG_CF_TRUE_COLOR);
         lv_obj_align(panel, LV_ALIGN_TOP_LEFT, 24, 0);
     }
-    draw_volume();
+    struct dial_state current = dial_current();
+    bool compact=m.page!=CLOSED || (current.flags & INPUT_OPTION);
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
+    key=k_spin_lock(&lock);
+    compact |= notice_visible(rgb_notice,k_uptime_get());
+    k_spin_unlock(&lock,key);
+#endif
+    if (transport) {
+        if (compact) lv_obj_add_flag(transport,LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_clear_flag(transport,LV_OBJ_FLAG_HIDDEN);
+    }
+    logo_layout(compact);
     draw_dial_badge();
+    bool preview=current.action==TILE && atomic_get((current.flags & INPUT_WIN) ? &win_tile : &mac_tile);
+    if (draw_overlay(m.page==CLOSED && !preview && (current.layer==5 || current.layer==6 || has_guide(current.layer)),current)) return;
     lv_canvas_fill_bg(panel, LVGL_BACKGROUND, LV_OPA_COVER);
     if (m.page == CLOSED) {
         unsigned flags = dial_current().flags;
@@ -255,7 +306,7 @@ static void render(struct k_work *work) {
             draw_option_grid(panel, false, flags & INPUT_SHIFT);
             rotate_canvas(panel, pixels);
         } else {
-            draw_profiles();
+            draw_profiles(compact);
         }
         return;
     }
@@ -294,7 +345,7 @@ static void refresh(void) {
 static int profile_changed(const zmk_event_t *eh) {
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
     // The clock can keep running, but the last Mac input source belongs to one host.
-    if (as_zmk_endpoint_changed(eh)) set_host((struct mac_status){0}, AUDIO_OFFLINE);
+    if (as_zmk_endpoint_changed(eh) || as_zmk_ble_active_profile_changed(eh)) set_host((struct mac_status){0}, AUDIO_OFFLINE);
 #endif
     if (zmk_display_is_initialized()) refresh();
     return ZMK_EV_EVENT_BUBBLE;
@@ -331,16 +382,28 @@ static int layer_changed(const zmk_event_t *eh) {
 ZMK_LISTENER(dial_layers, layer_changed);
 ZMK_SUBSCRIPTION(dial_layers, zmk_layer_state_changed);
 
-static uint32_t held[4];
+static uint32_t smart_key(unsigned app, bool back, bool click) {
+    switch (app) {
+    case APP_FINDER: return click ? SPACE : back ? UP : DOWN;
+    case APP_SAFARI: case APP_CHROME:
+        return click ? LG(W) : back ? LC(LS(TAB)) : LC(TAB);
+    case APP_CODE: return click ? LG(LS(P)) : back ? LG(LS(LBKT)) : LG(LS(RBKT));
+    case APP_PS: return click ? LG(Z) : back ? LBKT : RBKT;
+    case APP_PREVIEW: return click ? LG(N1) : back ? LG(MINUS) : LG(PLUS);
+    case APP_MUSIC: return click ? C_PLAY_PAUSE : 0;
+    default: return 0;
+    }
+}
+static uint32_t held[6];
 static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_event e) {
     unsigned action = b->param1;
-    if (action > 4) return -EINVAL;
-    if (action >= 2 && !zmk_keymap_layer_active(fn_layers[0]) &&
+    if (action > 5) return -EINVAL;
+    if (action >= 2 && action <= 4 && !zmk_keymap_layer_active(fn_layers[0]) &&
         !zmk_keymap_layer_active(fn_layers[1])) return 0;
     if (action == 4 && !zmk_display_is_initialized()) return 0;
     int active = zmk_ble_active_profile_index();
     k_spinlock_key_t key = k_spin_lock(&lock);
-    if (action == 4 || (action >= 2 && menu.page != CLOSED)) {
+    if (action == 4 || ((action == 2 || action == 3) && menu.page != CLOSED)) {
         int profile = -1;
         if (action == 4) profile = menu_click(&menu, active);
         else menu_turn(&menu, action == 3, ZMK_BLE_PROFILE_COUNT);
@@ -350,13 +413,15 @@ static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_eve
         if (action == 4) dial_sync_changed();
         return 0;
     }
-    enum mode mode = action >= 2 ? PAGE_KEYS : menu.mode;
+    enum mode mode = action == 2 || action == 3 ? PAGE_KEYS : menu.mode;
+    unsigned app = host.profile;
     k_spin_unlock(&lock, key);
     bool win = zmk_keymap_layer_active(DT_INST_PROP(0, windows_layer)) ||
                zmk_keymap_layer_active(DT_INST_PROP(0, windows_nag_layer));
     bool back = action & 1;
-    uint32_t code;
-    switch (mode) {
+    uint32_t code = mode == SMART_DIAL && !win ? smart_key(app, back, action == 5) : 0;
+    if (!code && action == 5) code = K_MUTE;
+    if (!code) switch (mode) {
     case PAGE_KEYS: code = back ? PG_UP : PAGE_DOWN; break;
     case TRACK: code = back ? C_PREV : C_NEXT; break;
     case ZOOM: code = win ? (back ? LC(MINUS) : LC(PLUS)) : (back ? LG(MINUS) : LG(PLUS)); break;
@@ -386,9 +451,7 @@ static void grid_changed(struct k_work *work) {
 static K_WORK_DELAYABLE_DEFINE(grid_work, grid_changed);
 static int on_grid_mod(const zmk_event_t *eh) {
     const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
-    if (ev->usage_page == HID_USAGE_KEY &&
-        (ev->keycode == ZMK_HID_USAGE_ID(LSHFT) || ev->keycode == ZMK_HID_USAGE_ID(RSHFT) ||
-         ev->keycode == ZMK_HID_USAGE_ID(LALT) || ev->keycode == ZMK_HID_USAGE_ID(RALT)))
+    if (ev->usage_page == HID_USAGE_KEY && ev->keycode >= 0xe0 && ev->keycode <= 0xe7)
         k_work_reschedule(&grid_work, K_MSEC(10));
     return ZMK_EV_EVENT_BUBBLE;
 }

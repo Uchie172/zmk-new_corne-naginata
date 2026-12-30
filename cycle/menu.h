@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 enum page { CLOSED, ROOT, DIAL, PROFILE, DONE };
-enum mode { VOLUME, PAGE_KEYS, ZOOM, TRACK, MODE_COUNT };
+enum mode { VOLUME, PAGE_KEYS, ZOOM, TRACK, SMART_DIAL, MODE_COUNT };
 struct menu {
     enum page page;
     enum mode mode;

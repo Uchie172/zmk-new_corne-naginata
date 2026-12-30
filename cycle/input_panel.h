@@ -1,18 +1,23 @@
 #pragma once
-#include "logo.h"
-#include "boot_orbit.h"
 #include "layer_badge.h"
-
 #include "lock_badges.h"
-
-static void draw_mac_status(lv_obj_t *canvas, struct mac_status mac) {
-    char name[APP_LEN+1] = {0};
-    memcpy(name, mac.app, APP_LEN);
-    lv_draw_label_dsc_t label;
-    init_label_dsc(&label, LVGL_FOREGROUND, &lv_font_montserrat_12, LV_TEXT_ALIGN_CENTER);
-    if (lv_txt_get_width(name, strlen(name), label.font, 0, LV_TEXT_FLAG_NONE) > 66)
-        label.font = &lv_font_unscii_8;
-    lv_canvas_draw_text(canvas, 0, 16-label.font->line_height/2, 68, &label, name);
+#include "kanji.h"
+// HID bit order: Control, Shift, Option/Alt, Command/Windows.
+static bool mod_pixel(int x, int y, bool win, unsigned mods) {
+    static const uint16_t mac[][13] = {
+        {0,0,0,64,224,496,952,1820,3598,1548,0,0,0},
+        {64,224,496,952,1820,3598,7967,7967,792,792,792,1016,1016},
+        {0,0,7839,7839,768,384,192,96,48,24,31,31,0},
+        {3598,6939,4370,8191,3854,272,272,272,3854,8191,4370,6939,3598},
+    };
+    static const uint8_t windows[][7] = {
+        {14,17,16,16,16,17,14}, {15,16,16,14,1,1,30},
+        {14,17,17,31,17,17,17}, {17,17,17,21,21,21,10},
+    };
+    int slot = x / 17, col = x % 17 - 2;
+    if (!(mods & BIT(slot)) || col < 0 || col >= 13) return false;
+    if (win) return col >= 1 && col < 11 && (windows[slot][y/2] & (16 >> ((col-1)/2)));
+    return mac[slot][y] & (4096 >> col);
 }
 
 static int slide_offset;
@@ -29,7 +34,7 @@ static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
                    &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER);
     const char *title = layer >= 0 ? layer_badge(layer) :
         (zmk_split_bt_peripheral_is_connected() ? "SYNC" : "OFF");
-    draw_bold_label(canvas, 0, y + (20 - lv_font_montserrat_14.line_height)/2, 68, &text, title);
+    lv_canvas_draw_text(canvas, 0, y + (20 - lv_font_montserrat_14.line_height)/2, 68, &text, title);
     if (slide_offset) {
         lv_color_t *data = (lv_color_t *)lv_canvas_get_img(canvas)->data;
         for (int row = y; row < y+20; row++) {
@@ -40,64 +45,45 @@ static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
     }
 }
 
-static void draw_input(lv_obj_t *canvas, lv_color_t *scratch, int flags, int layer, bool grid, unsigned ime) {
-    static lv_color_t buf[68 * 72];
-    static lv_obj_t *input;
-    if (!input) {
-        input = lv_canvas_create(lv_scr_act());
-        if (!input) return;
-        lv_canvas_set_buffer(input, buf, 72, 68, LV_IMG_CF_TRUE_COLOR);
-        lv_obj_align(input, LV_ALIGN_TOP_LEFT, 68, 0);
+static void draw_status(lv_obj_t *p,lv_color_t *src,int flags,unsigned mods,unsigned ime) {
+    lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
+    if (flags<0) return;
+    bool nag=flags & INPUT_NAG, win=flags & INPUT_WIN;
+    bool paired=!win && ime;
+    for (int y=0;y<17;y++) {
+        if (nag && y<16) for (int x=0;x<45;x++)
+            if (kanji[7+x/15][x%15] & BIT(y))
+                src[(y+4)*68+(paired ? 1 : 11)+x]=LVGL_FOREGROUND;
+        if (paired) for (int x=0;x<17;x++)
+            if (ime_pixel(ime,x,y)) src[(y+4)*68+(nag ? 49 : 26)+x]=LVGL_FOREGROUND;
     }
-    bool enabled = flags >= 0 && (flags & INPUT_NAG);
-    lv_canvas_fill_bg(canvas, LVGL_BACKGROUND, LV_OPA_COVER);
-    bool paired = flags >= 0 && !(flags & INPUT_WIN) && ime;
-    lv_img_dsc_t *img = lv_canvas_get_img(canvas);
-    if (enabled) {
-        // Swept blade, collar and long shaft, centered with the IME glyph.
-        static const char shape[][37] = {
-            "                                   #",
-            "                                ### ",
-            "                            ####### ",
-            "                        ##########  ",
-            "                     ###########    ",
-            "                  ###########       ",
-            "                # ########          ",
-            "                ## ###              ",
-            "              ## ##                 ",
-            "            ####  #                 ",
-            "          ####                      ",
-            "        ####                        ",
-            "      ####                          ",
-            "    ####                            ",
-            "  ####                              ",
-            "####                                ",
-            "##                                  ",
-        };
-        for (int y = 0; y < ARRAY_SIZE(shape); ++y)
-            for (int x = 0; x < 36; ++x)
-                if (shape[y][x] == '#')
-                    lv_img_buf_set_px_color(img, (paired ? 6 : 16)+x, 1+y, LVGL_FOREGROUND);
+    for (int y=0;y<13;y++) for (int x=0;x<68;x++)
+        if (mod_pixel(x,y,win,mods)) src[(y+37)*68+x]=LVGL_FOREGROUND;
+    if (mods & 16) for (int y=5;y<16;y++) for (int x=2;x<13;x++)
+        if (lock_pixel(2,x,y)) src[(y+17)*68+x+26]=LVGL_FOREGROUND;
+}
+
+static void draw_date(lv_obj_t *p,struct sadie_time t,int64_t now,int y) {
+    char date[10], time[6]="--:--";
+    lv_draw_label_dsc_t label;
+    init_label_dsc(&label,LVGL_FOREGROUND,&lv_font_montserrat_12,LV_TEXT_ALIGN_LEFT);
+    if (t.valid) {
+        date_read(t,now,date);
+        clock_read(t,now,time);
+        const char *days[]={"SUN","MON","TUE","WED","THU","FRI","SAT"};
+        int day=0;
+        while (day<6 && strcmp(date+6,days[day])) day++;
+        date[5]='(';
+        date[6]=0;
+        int w=lv_txt_get_width(date,6,label.font,0,LV_TEXT_FLAG_NONE);
+        int x=(68-w-20)/2;
+        lv_canvas_draw_text(p,x,y,w+1,&label,date);
+        lv_canvas_draw_text(p,x+w+15,y,6,&label,")");
+        lv_color_t *src=(lv_color_t *)lv_canvas_get_img(p)->data;
+        for (int i=0;i<15;i++) for (int j=0;j<16;j++)
+            if (kanji[day][i]&BIT(j)) src[(y+j)*68+x+w+i]=LVGL_FOREGROUND;
     }
-    if (paired) {
-        for (int row=2; row<15; row++)
-            for (int col=2; col<15; col++)
-                if (ime_pixel(ime,col,row))
-                    lv_img_buf_set_px_color(img, (enabled ? 47 : 26)+col, 1+row, LVGL_FOREGROUND);
-    }
-    if (grid) draw_layer_title(canvas, 22, layer);
-    int frame = boot_frame(flags >= 0 && !grid);
-    int start = grid ? 30 : 46;
-    for (int y = 0; y < 72; y++) {
-        for (int x = 0; x < 68; x++) {
-            int u = grid ? (x - 34)*4/3 + 34 : x;
-            int v = grid ? y*4/3 + 4 : y;
-            bool ink = flags >= 0 && y < start && logo_pixel(u, v, flags & INPUT_WIN);
-            if (frame < 0) ink = sadie_pixel(x, y, frame + SADIE_FRAMES);
-            else if (frame < ORBIT_END) ink |= orbit_pixel(x, y, frame, true);
-            buf[x*72 + 71-y] = y >= start ? scratch[(y-start)*68 + x] :
-                                  ink ? (LVGL_FOREGROUND) : (LVGL_BACKGROUND);
-        }
-    }
-    lv_obj_invalidate(input);
+    label.font=&lv_font_montserrat_16;
+    label.align=LV_TEXT_ALIGN_CENTER;
+    lv_canvas_draw_text(p,0,y+20,68,&label,time);
 }

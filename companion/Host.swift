@@ -11,6 +11,15 @@ struct HostStatus: Equatable {
     let app: String
     var hostname: String = ""
 
+    var profile: SmartApp = .other
+    var playing: Playing?
+    var smartBytes: Bytes {
+        guard let track = playing else { return [profile.rawValue] + Bytes(repeating: 0, count: 15) }
+        let name = Playing.line(track.title, 8)
+        return [profile.rawValue] + (name[0] == 0 ? Playing.line("Music", 8) : name)
+            + Playing.line(track.artist, 7)
+    }
+
     var hostBytes: Bytes {
         let value = Bytes(hostname.utf8.prefix(16)).map { (32...126).contains($0) ? $0 : 45 }
         return value + Bytes(repeating: 0, count: 16-value.count)
@@ -35,13 +44,13 @@ struct HostStatus: Equatable {
             "com.microsoft.Excel":"Excel", "com.microsoft.Word":"Word",
             "com.microsoft.Powerpoint":"PPT", "com.adobe.Photoshop":"Ps",
             "com.adobe.illustrator":"Ai", "com.openai.codex":"Codex",
-            "com.tinyspeck.slackmacgap":"Slack", "com.spotify.client":"Spotify"
+            "com.tinyspeck.slackmacgap":"Slack"
         ]
         if let id, let alias = aliases[id] { return alias }
         for candidate in [name, id?.split(separator: ".").last.map(String.init)] {
             if let candidate, !candidate.isEmpty,
                candidate.utf8.allSatisfy({ (32...126).contains($0) }) {
-                return String(candidate.prefix(8))
+                return String(candidate.prefix(64))
             }
         }
         return ""
@@ -50,7 +59,8 @@ struct HostStatus: Equatable {
         let app = NSWorkspace.shared.frontmostApplication
         return HostStatus(ime: InputMode.current().rawValue, audio: AudioMonitor.level(),
                           app: shortName(app?.localizedName, app?.bundleIdentifier),
-                          hostname: (SCDynamicStoreCopyLocalHostName(nil) as String?) ?? "")
+                          hostname: (SCDynamicStoreCopyLocalHostName(nil) as String?) ?? "",
+                          profile: SmartApp.identify(app?.bundleIdentifier), playing: Playing.current)
     }
 }
 
@@ -113,5 +123,87 @@ final class AudioMonitor {
             }
         }
         watched = next
+    }
+}
+
+// IDs shared with cycle/smart.h. Only bundle identifiers select shortcuts.
+enum SmartApp: UInt8 {
+    case other = 0, finder, safari, music, photoshop, code, preview, chrome, excel = 9, powerpoint, codex
+    static func identify(_ id: String?) -> Self {
+        switch id {
+        case "com.apple.finder": return .finder
+        case "com.apple.Safari": return .safari
+        case "com.apple.Music": return .music
+        case "com.adobe.Photoshop": return .photoshop
+        case "com.microsoft.VSCode": return .code
+        case "com.apple.Preview": return .preview
+        case "com.google.Chrome": return .chrome
+        case "com.microsoft.Excel": return .excel
+        case "com.microsoft.Powerpoint": return .powerpoint
+        case "com.openai.codex": return .codex
+        default: return .other
+        }
+    }
+}
+
+struct Playing: Equatable {
+    static var current: Playing?
+    let title: String
+    let artist: String
+
+    static func update(_ info: [AnyHashable: Any]) {
+        guard let state = info["Player State"] as? String else { return }
+        guard state == "Playing" else {
+            current = nil
+            return
+        }
+        guard let title = info["Name"] as? String, !title.isEmpty else { return }
+        current = Playing(title: title, artist: info["Artist"] as? String ?? "")
+    }
+
+    static func line(_ value: String, _ width: Int) -> Bytes {
+        let latin = value.applyingTransform(.toLatin, reverse: false) ?? value
+        let ascii = latin.folding(options: .diacriticInsensitive, locale: nil)
+            .utf8.filter { (32...126).contains($0) }
+        let text = Bytes(ascii.prefix(width))
+        return text + Bytes(repeating: 0, count: width-text.count)
+    }
+}
+
+import CoreText
+
+extension Playing {
+    // A session-local cache key. Zero is reserved for pause/stop.
+    var token: Bytes {
+        let id = UInt32(truncatingIfNeeded: [title, artist].hashValue) | 1
+        return (0..<4).map { UInt8(truncatingIfNeeded: id >> ($0*8)) }
+    }
+
+    // CoreText supplies Japanese fallback glyphs. Each column is 16 bits, top first.
+    static func bitmap(_ text: String, bold: Bool) -> Bytes {
+        let font = CTFontCreateWithName((bold ? "Helvetica-Bold" : "Helvetica") as CFString,
+                                        bold ? 14 : 13, nil)
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: font, .foregroundColor: CGColor(gray: 1, alpha: 1)
+        ]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: String(text.prefix(256)), attributes: attrs))
+        let width = min(1024, max(1, Int(ceil(CTLineGetTypographicBounds(line, nil,nil,nil))) + 2))
+        guard let ctx = CGContext(data: nil, width: width, height: 16, bitsPerComponent: 8,
+                                  bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue),
+              let data = ctx.data?.assumingMemoryBound(to: UInt8.self) else { return [0,0] }
+        ctx.textPosition = CGPoint(x: 1, y: 3)
+        CTLineDraw(line, ctx)
+        var bytes = Bytes(repeating: 0, count: width*2)
+        for x in 0..<width {
+            for y in 0..<16 where data[y*width+x] >= 95 {
+                bytes[x*2+y/8] |= 1 << (y%8)
+            }
+        }
+        return bytes
+    }
+    var image: Bytes {
+        let a = Self.bitmap(title, bold: true), b = Self.bitmap(artist, bold: false)
+        return [UInt8(a.count/2%256), UInt8(a.count/512), UInt8(b.count/2%256), UInt8(b.count/512)] + a + b
     }
 }

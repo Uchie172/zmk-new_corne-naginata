@@ -21,7 +21,7 @@ static inline bool set_time_packet(struct sadie_time *clock, const uint8_t *p,
                                    unsigned size, int64_t now) {
     if (!((size == 4 && p[0] == 1) || (size == 7 && p[0] == 2) ||
           (size == 8 && p[0] == 3 && p[7] <= 3) ||
-          (((size == 17 && p[0] == 4) || (size == 33 && p[0] == 5)) &&
+          (((size == 22 && p[0] == 7) || (size == 17 && p[0] == 4) || (size == 33 && (p[0] == 5 || p[0] == 6))) &&
            p[7] <= 3 && p[8] <= AUDIO_UNKNOWN)) ||
         p[1] >= 24 || p[2] >= 60 || p[3] >= 60) return false;
     struct sadie_time t = {.seconds=p[1]*3600u+p[2]*60u+p[3], .synced=now, .valid=true};
@@ -36,14 +36,22 @@ static inline bool set_time_packet(struct sadie_time *clock, const uint8_t *p,
     return true;
 }
 
-static inline void date_read(struct sadie_time t, int64_t now, char out[10]) {
-    if (!t.year) { out[0] = 0; return; }
+static inline struct sadie_time rolled_time(struct sadie_time t, int64_t now) {
+    if (!t.valid || !t.year) return t;
     unsigned days = (t.seconds + (now-t.synced)/1000)/86400;
     t.day += days;
     while (t.day > month_days(t.year,t.month)) {
         t.day -= month_days(t.year,t.month);
         if (++t.month == 13) { t.month = 1; ++t.year; }
     }
+    t.seconds = (t.seconds+(now-t.synced)/1000)%86400;
+    t.synced = now;
+    return t;
+}
+
+static inline void date_read(struct sadie_time t, int64_t now, char out[10]) {
+    if (!t.year) { out[0] = 0; return; }
+    t = rolled_time(t,now);
     out[0] = '0'+t.month/10;
     out[1] = '0'+t.month%10;
     out[2] = '/';

@@ -39,7 +39,7 @@ final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDele
         rpc = ClockExchange(host: host)
         device = peer
         peer.delegate = self
-        timeout = Timer.scheduledTimer(withTimeInterval: 10, repeats: false) { [weak self] _ in
+        timeout = Timer.scheduledTimer(withTimeInterval: 35, repeats: false) { [weak self] _ in
             self?.finish(.failure(SyncError.timeout))
         }
         manager.connect(peer)

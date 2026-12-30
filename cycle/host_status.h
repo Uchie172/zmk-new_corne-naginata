@@ -1,12 +1,13 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include "smart.h"
 
 enum { AUDIO_MUTED = 101, AUDIO_UNKNOWN = 102, AUDIO_OFFLINE = 103, APP_LEN = 8 };
-struct mac_status { uint8_t ime; char app[APP_LEN]; };
+struct mac_status { uint8_t ime; char app[APP_LEN]; uint8_t profile; };
 
 static inline bool mac_valid(struct mac_status s) {
-    if (s.ime > 3) return false;
+    if (s.profile >= APP_COUNT || s.ime > 3) return false;
     for (int i = 0; i < APP_LEN; ++i)
         if (s.app[i] && (s.app[i] < 32 || s.app[i] > 126)) return false;
     return true;

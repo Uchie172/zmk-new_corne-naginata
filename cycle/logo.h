@@ -22,8 +22,11 @@ static bool apple_at(int x, int y) {
 }
 
 static inline bool logo_pixel(int x, int y, bool win) {
-    int u = x - (win ? 19 : 20), v = y - (win ? 8 : 7);
-    if (win) return u >= 0 && u < 30 && v >= 0 && v < 30 &&
-                    (u < 14 || u >= 16) && (v < 14 || v >= 16);
-    return v >= 0 && v < 32 && apple_at(u, v);
+    int u = x - 17, v = y - 6;
+    if (win) {
+        int inset = (33-u)*5/33;
+        return u >= 0 && u < 34 && (u < 14 || u >= 16) &&
+               v >= inset && v < 34-inset && (v < 16 || v >= 18);
+    }
+    return u >= 0 && u < 34 && v >= 0 && v < 34 && apple_at(u*29/34, v*32/34);
 }

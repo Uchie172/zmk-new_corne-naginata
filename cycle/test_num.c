@@ -5,9 +5,10 @@
 
 int main(void) {
     for (int f = 0; f < 256; f++) {
+        int g = f & ~INPUT_MOD;
         assert(dial_valid((struct dial_state){VOLUME, ZOOM, f}) ==
-               (f < 8 || (f >= 12 && f < 16)));
-        assert(dial_valid((struct dial_state){ZOOM, VOLUME, f}) == (f < 4));
+               (g < 8 || (g >= 12 && g < 16)));
+        assert(dial_valid((struct dial_state){ZOOM, VOLUME, f}) == (g < 4));
     }
     for (int shift = 0; shift <= 1; shift++) {
         for (int r = 0; r < 3; r++) {

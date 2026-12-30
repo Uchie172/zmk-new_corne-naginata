@@ -3,7 +3,7 @@
 #include "host_status.h"
 
 enum dial_action { SPACE_KEYS = MODE_COUNT, TILE, ARROWS, BRIGHT, SELECTING, ACTION_COUNT };
-enum input_flags { INPUT_WIN = 1, INPUT_NAG = 2, INPUT_NUM = 4, INPUT_SHIFT = 8, INPUT_OPTION = 16 };
+enum input_flags { INPUT_WIN = 1, INPUT_NAG = 2, INPUT_NUM = 4, INPUT_SHIFT = 8, INPUT_OPTION = 16, INPUT_MOD = 32 };
 struct dial_state { uint8_t base, action, flags, layer; struct mac_status mac; };
 
 static inline uint8_t input_mode(bool win, bool win_nag, bool mac_nag) {
@@ -34,7 +34,7 @@ static inline uint8_t grid_flags(uint8_t flags, int layer, bool option, bool shi
 }
 
 static inline bool dial_valid(struct dial_state s) {
-    return mac_valid(s.mac) && s.layer <= 16 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 32 &&
+    return mac_valid(s.mac) && s.layer <= 16 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 64 &&
            (!(s.flags & INPUT_OPTION) || (!(s.flags & (INPUT_WIN | INPUT_NUM)) && s.base == s.action)) &&
            (!(s.flags & INPUT_SHIFT) || (s.flags & (INPUT_NUM | INPUT_OPTION))) &&
            (!(s.flags & INPUT_NUM) || s.action == ZOOM);

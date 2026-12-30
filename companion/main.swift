@@ -9,6 +9,7 @@ final class Companion: NSObject, NSApplicationDelegate {
     let ime = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let audio = AudioMonitor()
     let appName = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    let song = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     var host: HostStatus?
     var pending = false
     var debounce: Timer?
@@ -20,11 +21,14 @@ final class Companion: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        menu.addItem(withTitle: "Sadie Companion  0.5.0", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Sadie Companion  0.8.0", action: nil, keyEquivalent: "")
         menu.addItem(status)
         menu.addItem(last)
         menu.addItem(ime)
         menu.addItem(appName)
+        menu.addItem(song)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(playback(_:)),
+            name: Notification.Name("com.apple.Music.playerInfo"), object: nil)
         menu.addItem(.separator())
         manual.target = self
         menu.addItem(manual)
@@ -43,9 +47,53 @@ final class Companion: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(inputChanged(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
         bluetooth.changed = { [weak self] in self?.check() }
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.check() }
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.probeMusic(); self?.check() }
         timer?.tolerance = 1
         check()
+        probeMusic()
+    }
+    var musicEvent = 0
+    var probing = false
+    var lastProbe = Date.distantPast
+    // Read only an already-running Music app. Notifications take precedence.
+    func probeMusic() {
+        guard !probing, Date().timeIntervalSince(lastProbe) > 15 else { return }
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").isEmpty else {
+            if Playing.current != nil { Playing.current = nil; scheduleUpdate() }
+            return
+        }
+        probing = true
+        lastProbe = Date()
+        let revision = musicEvent
+        DispatchQueue.global(qos: .utility).async {
+            let script = NSAppleScript(source: """
+                if application id "com.apple.Music" is running then
+                    tell application id "com.apple.Music"
+                        if player state is playing then return {name of current track, artist of current track}
+                    end tell
+                end if
+                return {}
+                """)
+            var err: NSDictionary?
+            let value = script?.executeAndReturnError(&err)
+            let title = value?.atIndex(1)?.stringValue
+            let track = title.map { Playing(title: $0, artist: value?.atIndex(2)?.stringValue ?? "") }
+            let valid = err == nil && value != nil
+            DispatchQueue.main.async {
+                self.probing = false
+                if valid && revision == self.musicEvent && Playing.current != track {
+                    Playing.current = track
+                    self.scheduleUpdate()
+                }
+            }
+        }
+    }
+    @objc func playback(_ note: Notification) {
+        DispatchQueue.main.async {
+            self.musicEvent += 1
+            Playing.update(note.userInfo ?? [:])
+            self.scheduleUpdate()
+        }
     }
     func icon(_ symbol: String) {
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Sadie Companion")
@@ -73,6 +121,8 @@ final class Companion: NSObject, NSApplicationDelegate {
         host = current
         ime.title = "入力  " + (InputMode(rawValue: current.ime)?.label ?? "—") + "    音量  " + current.audioLabel
         appName.title = current.hostname + "  ·  " + current.app
+        song.isHidden = current.playing == nil
+        song.title = current.playing.map { "♫ " + $0.title + "  " + $0.artist } ?? ""
         let ports = keyboardPorts()
         guard ports.count <= 1 else { return waiting(.multiple) }
         let peer = Result { try bluetooth.connected() }
@@ -130,7 +180,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         }
         switch result {
         case .success(let date):
-            next = date.addingTimeInterval(900)
+            next = date.addingTimeInterval(host?.profile == SmartApp.other && host?.playing == nil ? 900 : 30)
             status.title = "同期済み  ·  " + transport
             last.title = "前回の同期  " + date.formatted(date: .numeric, time: .standard)
             icon("checkmark.circle")

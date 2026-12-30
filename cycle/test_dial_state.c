@@ -3,15 +3,17 @@
 #include "dial_state.h"
 
 int main(void) {
-    assert(sizeof(struct dial_state) == 13);
+    assert(sizeof(struct dial_state) == 14);
     for (int i = 0; i < 256; i++)
         assert(dial_valid((struct dial_state){.layer=i}) == (i <= 16));
     assert(input_mode(0,0,0) == 0);
     assert(input_mode(0,0,1) == INPUT_NAG);
     assert(input_mode(1,0,0) == INPUT_WIN);
     assert(input_mode(0,1,0) == (INPUT_WIN | INPUT_NAG));
-    for (int f = 0; f < 256; f++)
-        assert(dial_valid((struct dial_state){0,0,f}) == (f < 4 || f == 16 || f == 18 || f == 24 || f == 26));
+    for (int f = 0; f < 256; f++) {
+        int g = f & ~INPUT_MOD;
+        assert(dial_valid((struct dial_state){0,0,f}) == (g < 4 || g == 16 || g == 18 || g == 24 || g == 26));
+    }
     for (int mode = 0; mode < MODE_COUNT; mode++) {
         int expected[] = {mode, mode, ZOOM, PAGE_KEYS, TILE, VOLUME, ARROWS, BRIGHT,
                           mode, mode, ZOOM, PAGE_KEYS, TILE, -1, ZOOM, ZOOM, -1};
