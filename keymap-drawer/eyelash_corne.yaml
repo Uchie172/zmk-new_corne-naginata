@@ -35,7 +35,7 @@ layers:
   - C
   - V
   - B
-  - MUTE
+  - '&dial 5'
   - $$mdi:arrow-down-bold$$
   - N
   - M
@@ -84,7 +84,7 @@ layers:
   - '&ng C'
   - '&ng V'
   - '&ng B'
-  - MUTE
+  - '&dial 5'
   - $$mdi:arrow-down-bold$$
   - '&ng N'
   - '&ng M'
@@ -155,8 +155,8 @@ layers:
   - F5
   - F6
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - Gui+Sft+3
-  - Sft+Gui+4
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -186,8 +186,8 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Sft+Gui+1
   - Sft+Gui+2
-  - {t: Sft+Gui+5, s: Sft+Gui+%}
-  - '&ng_on'
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -198,7 +198,7 @@ layers:
   - LGUI
   nav:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - Gui+$$mdi:keyboard-tab$$
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - $$mdi:arrow-up-bold$$
   - PgUp
@@ -208,7 +208,7 @@ layers:
   - Ctl+$$mdi:arrow-up-bold$$
   - Ctl+$$mdi:arrow-down-bold$$
   - Ctl+P
-  - Alt+Gui+Ctl+Y
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Ctl+A
@@ -222,8 +222,8 @@ layers:
   - Gui+Alt+S
   - Ctl+$$mdi:arrow-left-bold$$
   - Ctl+$$mdi:arrow-right-bold$$
-  - Alt+Ctl+Gui+L
-  - Alt+Ctl+Gui+H
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Alt+$$mdi:arrow-left-bold$$
@@ -235,9 +235,9 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+Alt+N
   - {t: '&mac_first_m', s: '$$mdi:keyboard-tab$$'}
-  - Gui+Alt+H
-  - Alt+Ctl+Gui+.
-  - Alt+Ctl+Gui+N
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -278,7 +278,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: Sft+Gui+\, s: Sft+Gui+|}
   - {t: '$$mdi:transfer$$', type: trans}
   - MUTE
   - {t: '$$mdi:transfer$$', type: trans}
@@ -289,7 +289,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: Sft+Gui+\, s: Sft+Gui+|}
+  - $$mdi:keyboard-space$$
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -297,7 +297,7 @@ layers:
   Media:
   - {t: mac, h: toggle}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - Gui+Ctl+T
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - Gui+Ctl+A
   - Ctl+Gui+S
   - Ctl+Gui+G
@@ -309,8 +309,8 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Sft+$$mdi:arrow-left-bold$$
+  - Sft+$$mdi:arrow-right-bold$$
   - Gui+Ctl+P
   - Gui+Ctl+F
   - {t: S, h: '$$mdi:apple-keyboard-command$$'}
@@ -329,7 +329,7 @@ layers:
   - {t: 'Sft+Gui+[', s: 'Sft+Gui+{'}
   - {t: 'Sft+[', s: 'Sft+{'}
   - {t: 'Sft+]', s: 'Sft+}'}
-  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - $$mdi:keyboard-space$$
   - Gui+$$mdi:arrow-right-bold$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -378,7 +378,7 @@ layers:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - $$mdi:progress-download$$
+  - {t: '$$mdi:minus-circle-outline$$', h: '$$mdi:progress-download$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - RGB HUD
   - RGB SAD
