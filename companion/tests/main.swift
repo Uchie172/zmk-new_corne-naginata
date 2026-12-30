@@ -65,3 +65,35 @@ precondition(InputMode.identify(mode: "", source: "com.apple.keylayout.ABC", asc
 precondition(InputMode.identify(mode: "", source: "com.google.inputmethod.Japanese.Hiragana", ascii: false) == .hiragana)
 precondition(InputMode.identify(mode: "Katakana", source: "", ascii: false) == .katakana)
 precondition(InputMode.identify(mode: "", source: "", ascii: false) == .unknown)
+
+// An overlay can precede the clock service in the directory. Index zero is omitted.
+func testOverlay() throws {
+    var rpc = ClockExchange(id: 6,host: sample)
+    var seen = [Bytes]()
+    rpc.overlay = { seen.append($0) }
+    func frame(_ b:Bytes) -> Bytes {
+        var out:Bytes=[171]
+        for x in b { if (171...173).contains(x) { out.append(172) };out.append(x) }
+        return out+[173]
+    }
+    func response(_ id:UInt8,_ method:Int,_ body:Bytes) -> Bytes {
+        frame(field(1,[8,id]+field(100,field(method,body))))
+    }
+    let directory = field(1,field(2,Bytes("sadie_overlay".utf8))) +
+        field(1,[8,1]+field(2,Bytes("sadie_view".utf8)))
+    let sync=try rpc.receive(response(6,1,directory))
+    precondition(sync != nil)
+    let sub=try rpc.receive(response(7,2,[8,1]))
+    precondition(sub==requestFrame(id:8,method:2,body:field(2,[1])))
+    var snapshot:Bytes=[1,5,0,0,0,0]+Bytes(repeating:171,count:192)
+    let initial=response(8,2,field(2,snapshot))
+    let notice=frame(field(2,field(100,field(1,field(2,snapshot)))))
+    for b in initial+notice { _ = try rpc.receive([b]) }
+    precondition(rpc.listening && rpc.confirmed != nil && seen == [snapshot,snapshot])
+    snapshot[1]=6
+    let next=frame(field(2,field(100,field(1,field(2,snapshot)))))
+    _ = try rpc.receive(next+next)
+    precondition(seen.count==4 && seen.last==snapshot)
+    print("overlay notifications OK")
+}
+try testOverlay()

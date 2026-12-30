@@ -96,6 +96,10 @@ struct ClockExchange {
     let host: HostStatus
     private var buffer = Bytes(), reading = false, escaped = false
     private var index: Int?
+    var overlay: ((Bytes) -> Void)?
+    private var overlayIndex: Int?
+    private(set) var listening = false
+    private var subscribing = false
     private var sequence = 0
     private var image = Bytes()
     private var offset = 0
@@ -113,13 +117,31 @@ struct ClockExchange {
             else if byte == 0xac { escaped = true }
             else if byte == 0xad {
                 reading = false
-                guard let response = try Message(buffer).first(1) else { continue }
+                let envelope = try Message(buffer)
+                if let index = overlayIndex, let notice = envelope.first(2),
+                   let custom = try Message(notice).first(100),
+                   let raw = try Message(custom).first(1) {
+                    let msg = try Message(raw)
+                    if (msg.numbers[1] ?? 0) == index, let data = msg.first(2) { overlay?(data) }
+                    continue
+                }
+                guard confirmed == nil, let response = envelope.first(1) else { continue }
                 let reply = try Message(response)
                 guard reply.numbers[1] == id + sequence else { continue }
                 guard let custom = reply.first(100) else {
                     throw index == nil ? SyncError.firmware : SyncError.rejected
                 }
                 let body = try Message(custom)
+                if subscribing {
+                    guard let ack = body.first(2) else { throw SyncError.rejected }
+                    let msg = try Message(ack)
+                    guard (msg.numbers[1] ?? 0) == overlayIndex, let data = msg.first(2)
+                        else { throw SyncError.invalid }
+                    listening = true
+                    confirmed = sent
+                    overlay?(data)
+                    continue
+                }
                 if let index {
                     guard let ack = body.first(2), try (Message(ack).numbers[1] ?? 0) == index
                         else { throw SyncError.rejected }
@@ -133,11 +155,26 @@ struct ClockExchange {
                         let target: Bytes = index == 0 ? [] : [8] + varint(index)
                         return requestFrame(id: id+sequence, method: 2, body: target + field(2, chunk))
                     }
+                    if let idx = overlayIndex {
+                        subscribing = true
+                        sequence += 1
+                        let target: Bytes = idx == 0 ? [] : [8] + varint(idx)
+                        return requestFrame(id: id+sequence, method: 2, body: target + field(2,[1]))
+                    }
                     confirmed = sent
                     return nil
                 }
                 guard let list = body.first(1) else { throw SyncError.firmware }
-                for entry in try Message(list).blobs[1] ?? [] {
+                let entries = try Message(list).blobs[1] ?? []
+                if overlay != nil {
+                    for entry in entries {
+                        let sub = try Message(entry)
+                        if sub.first(2) == Bytes("sadie_overlay".utf8) {
+                            overlayIndex = sub.numbers[1] ?? 0
+                        }
+                    }
+                }
+                for entry in entries {
                     let info = try Message(entry)
                     let legacy = info.first(2) == Bytes("sadie_clock".utf8)
                     let panel = info.first(2) == Bytes("sadie_panel".utf8)
@@ -182,7 +219,14 @@ struct ClockExchange {
     }
 }
 
-func synchronize(_ path: String, host: HostStatus) throws -> Date {
+// A worker owns the serial descriptor until the next clock sync or OFF.
+final class USBWatch {
+    let stop = DispatchSemaphore(value: 0)
+    var update: ((Bytes) -> Void)?
+    var ready: ((Date) -> Void)?
+    var lost: (() -> Void)?
+}
+func synchronize(_ path: String, host: HostStatus, watch: USBWatch? = nil) throws -> Date {
     let fd = Darwin.open(path, O_RDWR | O_NOCTTY | O_NONBLOCK)
     guard fd >= 0 else { throw SyncError.busy }
     defer { Darwin.close(fd) }
@@ -200,6 +244,7 @@ func synchronize(_ path: String, host: HostStatus) throws -> Date {
             else { throw SyncError.busy }
     }
     var rpc = ClockExchange(host: host)
+    rpc.overlay = watch?.update
     try send(rpc.first)
     var deadline = ProcessInfo.processInfo.systemUptime + 2
     var chunk = Bytes(repeating: 0, count: 256)
@@ -212,7 +257,21 @@ func synchronize(_ path: String, host: HostStatus) throws -> Date {
             try send(frame)
             deadline = ProcessInfo.processInfo.systemUptime + 2
         }
-        if let date = rpc.confirmed { return date }
+        if let date = rpc.confirmed {
+            if rpc.listening, let watch {
+                watch.ready?(date)
+                while watch.stop.wait(timeout: .now()) == .timedOut {
+                    event.revents = 0
+                    let n = poll(&event,1,150)
+                    if n == 0 { continue }
+                    if n < 0 { watch.lost?(); break }
+                    let size = Darwin.read(fd,&chunk,chunk.count)
+                    if size <= 0 { watch.lost?(); break }
+                    _ = try? rpc.receive(Array(chunk.prefix(size)))
+                }
+            }
+            return date
+        }
     }
     throw SyncError.timeout
 }

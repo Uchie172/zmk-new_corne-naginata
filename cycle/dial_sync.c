@@ -25,7 +25,7 @@ static void sync_fx(struct dial_state s) {
 }
 
 static uint32_t dial_color(struct dial_state s) {
-    if ((s.layer==5 || s.layer==6) && !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)) return LAYER_DARK;
+    if ((s.layer==5 || s.layer==6 || s.layer==17 || s.layer==18) && !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)) return LAYER_DARK;
     uint32_t layer = layer_color(s.layer, s.flags & INPUT_SHIFT);
     if (layer || (s.flags & INPUT_WIN)) return layer;
     uint32_t color = app_color(s.mac.profile);
@@ -103,7 +103,7 @@ ZMK_SUBSCRIPTION(dial_request, dial_query);
 #include "input_panel.h"
 #include "guide.h"
 ZMK_RELAY_EVENT_HANDLE(strip_piece, sp8, );
-#include "option_grid.h"
+#include "option_view.h"
 ZMK_RELAY_EVENT_HANDLE(view_state, ds8, );
 
 static struct k_spinlock mac_lock;
@@ -153,19 +153,23 @@ static void draw(struct k_work *work) {
     if (has_guide(layer)) {
         stride=160;
         guide(panel,pixels,buf,stride,true,layer,flags);
-    } else if (!grid && (layer==0 || layer==1) && draw_music(buf,sample)) {
+    } else if (grid) {
+        stride=160;
+        option_view(panel,pixels,buf,true,flags & INPUT_SHIFT);
+    } else if ((layer==0 || layer==1) && draw_music(buf,sample)) {
         stride=160;
     } else {
         lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
-        if (grid) draw_option_grid(panel,true,flags & INPUT_SHIFT);
-        else draw_date(panel,sample,now,10);
+        draw_date(panel,sample,now,10);
         blit_rows(buf,stride,0,pixels,68);
         draw_status(panel,pixels,flags,keys,input);
         blit_rows(buf,stride,68,pixels,52);
     }
-    lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
-    draw_layer_title(panel,0,layer);
-    blit_rows(buf,stride,stride-20,pixels,20);
+    if (!grid) {
+        lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
+        draw_layer_title(panel,0,layer);
+        blit_rows(buf,stride,stride-20,pixels,20);
+    }
     lv_canvas_set_buffer(screen,buf,stride,68,LV_IMG_CF_TRUE_COLOR);
     lv_obj_align(screen,LV_ALIGN_TOP_LEFT,0,0);
     lv_obj_invalidate(screen);

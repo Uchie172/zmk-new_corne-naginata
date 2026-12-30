@@ -1,0 +1,167 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sadie Overlay · Mac Preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#192436;color:white;font:14px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;min-height:100svh;display:flex;flex-direction:column;align-items:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button,select{font:inherit;color:inherit;cursor:pointer;border:none;background:transparent}button{border-radius:9px;transition:.16s}button:hover{background:#ffffff21}button:focus-visible,select:focus-visible{outline:2px solid white}
+header,nav,footer,.row,.tools,.segment{display:flex;align-items:center;gap:12px}
+header{width:100%;background:#0a112640;height:35px;padding:0 24px;font-size:13px;gap:20px}
+svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.push{margin-left:auto}header b{font-weight:600}header small{letter-spacing:1.6px;opacity:.72}
+nav{margin:24px 10px 0;flex-wrap:wrap;justify-content:center;gap:3px;background:#121a30bb;border:1px solid #ffffff47;border-radius:17px;box-shadow:0 8px 28px #00173330;padding:6px;backdrop-filter:blur(22px)}
+nav button{padding:9px 14px;font-weight:550;font-size:13px}nav button.on{color:#111a23;background:#f7f9ff}
+.tools{margin-top:13px;gap:10px;font-size:12px;justify-content:center;flex-wrap:wrap}
+.segment,select{background:#17223db3;padding:4px;border-radius:12px;gap:1px;border:1px solid #ffffff42;backdrop-filter:blur(15px)}select{padding:7px 11px}
+.segment button{padding:5px 12px;font-weight:550}.segment .on{background:#ffffff38;box-shadow:0 1px 3px #0002}
+main{width:min(94vw,1000px);margin: auto 0 4vh;padding-top:32px}
+#glass{background:linear-gradient(130deg,rgba(34,43,55,.91),rgba(14,20,33,.85));backdrop-filter:blur(30px) saturate(135%);border:1px solid #ffffff47;box-shadow:inset 0 1px #ffffff1c,0 24px 70px #0209166b;border-radius:28px;overflow:hidden;transition:opacity .22s,transform .22s}
+.hide{opacity:0;transform:translateY(16px);pointer-events:none}
+.row{padding:19px 26px;border-bottom:1px solid #ffffff20}
+#mark{display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--a) 13%,transparent);color:var(--a);width:42px;height:42px}
+#mark svg{width:25px;height:25px}
+h1{font-size:23px;letter-spacing:-.5px;margin:0 0 2px;font-weight:600}
+#sub,.muted{font-size:12px;color:#c3ccda}
+#chip{color:var(--a);display:flex;align-items:center;gap:9px;font-size:13px}
+#chip:before{content:'';height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 11px currentColor}
+.row button{padding:7px;color:#c4cbda}.row button.on{color:var(--a)}
+#body{display:grid;grid-template-columns:1fr 1fr;padding:21px 26px 18px;gap:26px;align-items:center}
+.board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:1.35%;aspect-ratio:1.65;position:relative;container-type:inline-size;padding:2% 0 3%}
+.key{position:relative;display:flex;align-items:center;justify-content:center;background:#ffffff08;color:#89929f;border:1px solid #ffffff1a;border-radius:1.95cqw;font-size:3.8cqw;font-weight:500;transform:translateY(var(--y)) rotate(var(--r,0deg));padding:0;flex-direction:column;gap:3px}
+.key.live{color:#f7f9ff;background:linear-gradient(#ffffff20,#ffffff13);border-color:#ffffff33;box-shadow:0 2px 0 #0b132190}
+.key.live i{color:var(--a);font-size:2.45cqw;font-style:normal;font-weight:550;white-space:nowrap}
+.key.hot,.key:hover,.key:focus-visible{background:var(--a);color:#0c1921;box-shadow:0 0 20px color-mix(in srgb,var(--a) 28%,transparent)}
+.key.hot i,.key:hover i{color:#0c1921}
+.hardware{grid-row:1/5;display:flex;flex-direction:column;gap:4%;align-items:center;padding:4px 4px 0}
+.screen{height:63%;border-radius:9px;border:1px solid #ffffff20;background:#101720aa;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;width:94%;color:var(--a);font:600 2.1cqw ui-monospace,monospace}
+.screen svg{width:6cqw;height:6cqw}.dial{width:72%;height:23%;border:1px solid #ffffff57;background:linear-gradient(90deg,#14192380,#fff5,#0c1321aa),repeating-linear-gradient(#a1a9b4 0 1px,#434b56 1px 4px);border-radius:6px;box-shadow:0 0 0 4px #10151f}
+.stick{width:82%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #10151f,inset 0 1px #fff5;background:radial-gradient(at 40% 20%,#515e70,#1a2331)}
+.list{border-left:1px solid #ffffff23;padding-left:25px;display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:6px}
+.list button{display:flex;align-items:center;text-align:left;gap:11px;padding:5px;font-size:14px}
+kbd{border:1px solid #ffffff32;border-radius:7px;background:#ffffff0e;color:var(--a);font:550 14px -apple-system,sans-serif;min-width:30px;height:28px;display:inline-grid;place-items:center}
+.list .hot{background:#ffffff18}.hot kbd{color:#122230;background:var(--a)}
+footer{border-top:1px solid #ffffff24;background:#0002;min-height:57px;padding:12px 26px;font-size:13px;flex-wrap:wrap}
+footer svg{color:var(--a)}footer span{color:#c6cfdc}#detail{color:var(--a);font-weight:500}
+#help{font-size:12px;letter-spacing:.2px;text-align:center;color:#e2e9f7;margin:18px 0 0;text-shadow:0 1px 6px #000}
+@media(max-width:780px){#body{grid-template-columns:1fr;gap:14px;padding:16px}.board{width:min(100%,460px);margin:auto}.list{border:0;padding:0}.list button{font-size:12px}header .extra,#chip{display:none}nav button{padding:7px}header{gap:10px;padding:0 12px}.row,footer{padding:12px 16px}main{max-width:520px}nav{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<canvas id="sky"></canvas>
+<header><b style="font-size:19px"></b><b>Sadie Companion</b><small>PREVIEW</small><span class="push"></span><span id="status"></span><span id="clock"></span></header>
+<nav id="modes"></nav>
+<div class="tools"><div class="segment" id="policy"><button>AUTO</button><button class="on">PIN</button><button>OFF</button></div><div class="segment"><button id="shift">⇧ Shift</button></div><select id="position" aria-label="表示位置"><option>下部</option><option>中央</option><option>上部</option></select></div>
+<main id="main"><section id="glass"><div class="row"><div id="mark"></div><div><h1 id="title"></h1><div id="sub"></div></div><div class="push" id="chip"></div><button id="pin" aria-label="固定表示" title="固定表示"></button><button id="close" aria-label="隠す" title="隠す"></button></div><div id="body"></div><footer id="foot"></footer></section>
+<div id="help"></div></main>
+<script>
+const $=x=>document.getElementById(x)
+function landscape(){
+ const c=$('sky'),w=c.width=1800,h=c.height=1100,g=c.getContext('2d');let seed=540
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const grad=g.createLinearGradient(0,0,0,h)
+ ;['#324873','#778bbc','#e4a8a6','#ffcc99','#7587aa','#243658','#0d1b30'].forEach((v,i)=>grad.addColorStop(i/6,v))
+ g.fillStyle=grad;g.fillRect(0,0,w,h)
+ let glow=g.createRadialGradient(1270,369,10,1270,369,520);glow.addColorStop(0,'#fff1c0dd');glow.addColorStop(1,'#ff967000');g.fillStyle=glow;g.fillRect(0,0,w,h)
+ g.fillStyle='#fff3cd';g.beginPath();g.arc(1270,369,44,0,Math.PI*2);g.fill()
+ for(let j=0;j<130;j++){g.fillStyle='#ffefd510';g.beginPath();g.ellipse(rnd()*w,180+rnd()*310,rnd()*230,1+rnd()*4,-.04,0,7);g.fill()}
+ const mountains=[[355,312,418,390,432,374,421,457,401,366,294],[312,367,340,470,434,486,484,530,455,405,379],[410,451,502,516,545,565,603,541,523,501,444],[484,552,607,661,646,618,575,541,560,493,408],[482,634,686,696,739,778,723,655,629,536,490],[635,748,799,804,875,871,843,777,657,692,621],[773,894,943,993,1040,1022,975,933,898,777,690]]
+ mountains.forEach((arr,i)=>{
+ const v=[];function split(a,b,x,y){v[a]=x;if(b-a<2)return;let m=(a+b)>>1,z=(x+y)/2+(rnd()-.5)*Math.pow(b-a,.75)*1.4;split(a,m,x,z);split(m,b,z,y)}
+ for(let k=0;k<10;k++)split(k*180,k*180+180,arr[k],arr[k+1])
+ g.fillStyle=['#ae8595','#896f89','#666381','#43527a','#2c4165','#192e4d','#0e1d36'][i]
+ for(let x=0;x<w;x++){let y=v[x];g.fillRect(x,y,1,h-y);if(i>2&&rnd()<.38){let t=(i-2)*(4+rnd()*13);g.beginPath();g.moveTo(x,y-t);for(let j=1;j<=9;j++){let b=t*j/9;g.lineTo(x+b*.18,y-t+b);g.lineTo(x+b*.05,y-t+b*.85)}g.lineTo(x,y+4);g.lineTo(x-t*.16,y);g.fill()}}
+ })
+ let img=g.getImageData(0,0,w,h);for(let i=0;i<img.data.length;i+=4){let d=rnd()*9-4;for(let j=0;j<3;j++)img.data[i+j]+=d}g.putImageData(img,0,0)
+}
+landscape()
+const icons=['M2 5h20v14H2z M6 9h1m4 0h1m4 0h1M7 15h10','M5 6h14M12 3v18M7 9c0 10 11 8 11 3C18 7 5 9 5 16c0 4 6 4 11-7','M9 3 5 21m14-18-4 18M3 9h18M2 15h18','M3 18h6M9 18l5-12h7M14 18h7','M4 20 10 4h4l6 16M7 14h10','M12 2v20M2 12h20M2 12l4-4m-4 4 4 4m16-4-4 4m4-4-4-4M12 2 8 6m4-4 4 4m-4 16-4-4m4 4 4-4','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 6-5 2 3-6z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 8l6 4-6 4z','M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4v4h4V4zM15 10v4h4v-4zM6 16v4h4v-4z']
+const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+$('pin').innerHTML=svg('M8 3h8l-1 7 4 4H5l4-4zM12 14v7');$('close').innerHTML=svg('M6 6l12 12M18 6 6 18')
+$('status').innerHTML=svg(icons[0])
+function tick(){$('clock').textContent=new Date().toLocaleString('ja-JP',{month:'short',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000)
+const names=['Base','薙刀式','NUM','Option','FN','NAV','Browse','Media','Settings']
+const colors=['#9dd9ff','#ffada6','#ffa26c','#98b6ff','#c6a7ff','#66deff','#71efa4','#ffca64','#ff8986']
+const left=['⌥',...'QWERT','⌃',...'ASDFG','⇧',...'ZXCVB','⌘','␣','Num']
+const right=[...'YUIOP"',...'HJKL-;',...'NM,./=','Del','Fn','Win']
+const titles=['英数入力','かな入力','数字と記号','特殊記号','ファンクション','カーソルとウィンドウ','ブラウザ操作','メディア操作','キーボード設定']
+const dial=['音量','音量','拡大・縮小','音量','ページ移動','ウィンドウ配置','音量','シーク','RGB 輝度']
+const press=['ダイヤル切替','ダイヤル切替','倍率リセット','ダイヤル切替','メニュー','配置を適用','ミュート','再生・停止','長押しで FW 書き込み']
+const browse={A:'前のタブ',S:'次のタブ',F:'タブを閉じる',V:'タブ一覧',R:'リーダー',T:'日本語に翻訳',G:'あとで読む','␣':'スペース',Q:'再生を遅く',W:'再生を速く'}
+const media={A:'前の動画',S:'次の動画',E:'音声切替',R:'字幕トラック',T:'字幕オン／オフ',D:'小窓再生（PiP）',F:'全画面',G:'オプション',C:'等速',V:'減速',B:'加速','␣':'再生・停止'}
+let mode=6,policy=1,shift=false,held=false,timer,release,selected=''
+const abc='QWERTASDFGZXCVBYUIOPHJKL;NM,./'
+function mapping(sh){
+ let map={},fill=(keys,a)=>[...keys].forEach((k,i)=>{if(a[i]&&a[i]!=' ')map[k]=a[i]})
+ switch(mode){
+ case 0:fill(left.concat(right),left.concat(right));Object.assign(map,{'␣':'空白','Num':'削除','Fn':'改行','Win':'薙刀式','Del':'⌫'});break
+ case 1:fill(abc,' きてし←ろけとかっほひはこそ→⌫るすへくあいうーたなんられ');map['␣']='シフト';break
+ case 2:fill(left,sh?['Esc','{','}',':','"','~','','(',')',':','"','&','','{','}','|','','~','','⇧']:['Esc','[',']',';',"'","~","","(",")",":",'"','&','','{','}','|','\\','`','','⇧']);fill(right,sh?['','&','*','(','*','','','$','%','^','+','','','!','@','#','⌫','','↵']:['/','7','8','9','*','%','−','4','5','6','+','\\','=','1','2','3','⌫','$','↵','0','.']);break
+ case 3:fill(abc,sh?'Œ„´‰ˇÅÍÎÏ˝¸˛Ç◊ıÁ¨ˆØ∏ÓÔÒÚ˜Â¯˘¿':'œ∑´®†åß∂ƒ©Ω≈ç√∫¥¨ˆøπ˙∆˚¬…˜µ≤≥÷');break
+ case 4:fill(left.slice(0,12),Array.from({length:12},(_,i)=>'F'+(i+1)));Object.assign(map,{J:'⌘1',K:'⌃U',L:'F4',N:'全画面',M:'範囲','Fn':'⇧',Win:'⌘'});break
+ case 5:fill('ESDFAGZBRV',['↑','←','↓','→','行頭','行末','前の語','次の語','PgUp','PgDn']);fill('YUIOHJKNM',['全画面','デスク','Mission','Exposé','Stage','← Space','Space →','通知','切替']);break
+ case 6:fill('ASFVRTG␣QW',['前タブ','次タブ','閉じる','一覧','読む','翻訳','保存','空白','遅く','速く']);map['⌥']='終了';break
+ case 7:fill('ASERTDFGCVB␣',['前へ','次へ','音声','字幕','字幕切替','PiP','全画面','設定','等速','減速','加速','再生']);map['⌥']='終了';break
+ case 8:fill('QWERTASDFG',Array.from({length:10},(_,i)=>(i<5?'接続':'切断')+(i%5+1)));fill('Z⌘␣⌥',['BT消去','前のBT','次のBT','Mac BT']);fill('YUIHJKLNM,.',['点灯','次効果','前効果','色相＋','彩度＋','輝度＋','速度＋','色相−','彩度−','輝度−','速度−']);Object.assign(map,{Del:'Mac USB',Fn:'Mac BT',Win:'Win USB'});break
+ }return map
+}
+const label=k=>({'␣':'Space',Win:'OS',Del:'⌫'}[k]||k)
+function board(rightSide,map){
+ const el=document.createElement('div');el.className='board'
+ const hardware=document.createElement('div');hardware.className='hardware';hardware.style.gridColumn=rightSide?1:7
+ hardware.innerHTML='<div class="screen">'+svg(icons[mode])+'<span>'+['ABC','かな','NUM','OPT','FN','NAV','WEB','AV','SET'][mode]+'</span></div><div class="'+(rightSide?'stick':'dial')+'"></div>';el.append(hardware)
+ ;(rightSide?right:left).forEach((k,i)=>{
+ let col=i%6,r=Math.floor(i/6),x=r==3?(rightSide?col+2:col+4):col+(rightSide?2:1)
+ let y=r==3?[0,10,31][rightSide?2-col:col]:[9,9,-3,-10,-3,3][rightSide?5-col:col]
+ let b=document.createElement('button');b.className='key'+(map[k]?' live':'');b.style.cssText='grid-area:'+(r+1)+'/'+x+';--y:'+y+'%;--r:'+(r==3?(rightSide?-1:1)*[0,11,24][rightSide?2-col:col]:0)+'deg';b.dataset.k=k
+ let a=map[k];b.append(mode==2||mode==3||mode==1?a||'':k)
+ if(mode==2||mode==3||mode==1||a&&a!=k){let small=document.createElement('i');small.textContent=[1,2,3].includes(mode)?k:a;b.append(small)}
+ el.append(b)
+ });return el
+}
+function light(k){
+ selected=k
+ document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('hot',b.dataset.k==k))
+ let a=(mode==6?browse:mode==7?media:{})[k]||mapping(shift||held)[k]
+ $('detail').textContent=k?label(k)+'  ·  '+(a||'専用操作なし'):['A + Z   Browse   /   S + X   Media','単打配列','Shift で切替','Shift で切替','J K L   Excel','J K   Spaces','⌥   終了','⌥   終了','Q – T   接続先'][mode]
+}
+function render(){
+ clearTimeout(timer)
+ const sh=shift||held,map=mapping(sh),single=mode==6||mode==7
+ document.body.style.setProperty('--a',mode==2&&sh?'#ff82af':colors[mode])
+ $('title').textContent=names[mode]+(sh&&[2,3].includes(mode)?' + Shift':'')
+ $('sub').textContent=titles[mode];$('mark').innerHTML=svg(icons[mode])
+ $('chip').textContent=mode==6?'Safari':mode==7?'Infuse':mode==8?'Bluetooth 1':'Mac'
+ $('body').replaceChildren(board(false,map))
+ if(single){
+ let list=document.createElement('div');list.className='list'
+ for(let [k,a] of Object.entries(mode==6?browse:media)){let b=document.createElement('button');b.dataset.k=k;b.innerHTML='<kbd>'+k+'</kbd>'+a;list.append(b)}
+ $('body').append(list)
+ }else $('body').append(board(true,map))
+ $('foot').innerHTML=svg('M3 12a9 9 0 1 1 9 9M3 6v6h6M12 8v4l3 2')+'<span>回転</span>'+dial[mode]+'　'+svg('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 12h6M12 9v6')+'<span>押下</span>'+press[mode]+'<strong class="push" id="detail"></strong>'
+ light('')
+ for(let b of document.querySelectorAll('[data-k]')){b.onpointerenter=()=>light(b.dataset.k);b.onpointerleave=()=>light('');b.onclick=()=>light(b.dataset.k)}
+ ;[...$('modes').children].forEach((b,i)=>b.classList.toggle('on',i==mode))
+ ;[...$('policy').children].forEach((b,i)=>b.classList.toggle('on',i==policy))
+ $('pin').classList.toggle('on',policy==1)
+ $('shift').classList.toggle('on',sh);$('shift').disabled=![2,3].includes(mode);$('shift').style.opacity=$('shift').disabled?.5:1
+ $('glass').classList.toggle('hide',policy==2||policy==0&&mode<6)
+ $('glass').inert=policy==2||policy==0&&mode<6
+ if(policy==0&&mode>=2&&mode<6)timer=setTimeout(()=>{$('glass').classList.remove('hide');$('glass').inert=false},400)
+ $('help').textContent=policy==2?'非表示中　·　PIN または AUTO で再開':policy==0&&mode<2?'AUTO　·　レイヤーを選ぶとガイドが表示されます':'プレビュー　 · 　← → でレイヤー切替　 · 　キーを押すか、マウスを重ねて操作を確認'
+}
+function choose(i){mode=i;shift=false;render()}
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{choose(i);b.blur()};$('modes').append(b)})
+;[...$('policy').children].forEach((b,i)=>b.onclick=()=>{policy=i;render()})
+$('shift').onclick=()=>{shift=!shift;render()}
+$('position').onchange=e=>$('main').style.margin=['auto 0 4vh','auto 0','0 0 auto'][e.target.selectedIndex]
+$('close').onclick=()=>{policy=2;render()};$('pin').onclick=()=>{policy=policy==1?0:1;render()}
+window.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName=='SELECT'||e.repeat)return
+ if(e.key=='Escape'){choose(0);return}
+ if(e.key=='ArrowLeft'||e.key=='ArrowRight'){choose((mode+(e.key=='ArrowLeft'?8:1))%9);return}
+ if(e.key=='Shift'&&[2,3].includes(mode)){held=true;render();return}
+ let k=e.code.startsWith('Key')?e.code.slice(3):({Space:'␣',Comma:',',Period:'.',Slash:'/',Semicolon:';',Minus:'-',Quote:'"',Equal:'='})[e.code]
+ if(k){if(e.code=='Space'&&e.target.matches('button:focus-visible'))return;e.preventDefault();light(k);clearTimeout(release);release=setTimeout(()=>light(''),600)}
+}
+window.onkeyup=e=>{if(e.key=='Shift'&&held){held=false;render()}}
+window.onblur=()=>{if(held){held=false;render()}}
+const initial=names.indexOf(decodeURIComponent(location.hash.slice(1)));choose(initial<0?6:initial)
+</script></html>

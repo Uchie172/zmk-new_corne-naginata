@@ -96,6 +96,8 @@
 #define LY_WIN_THUMB 16
 #define LY_MAC_JP_NUM 14
 #define LY_WIN_JP_NUM 15
+#define LY_WIN_BROWSE 17
+#define LY_WIN_MEDIA 18
 
 / {
 
@@ -419,51 +421,43 @@
         };
 
         // ---------------------------------------------------------------------
-        // Pair Symbols
-        // ---------------------------------------------------------------------
-        //
-        // 開き記号と閉じ記号をまとめて入力し、
-        // カーソルを記号の内側へ戻す。
-        //
-        // 英数＋NUM（入力後に左矢印。縦線はカーソル位置）
-        //   Q   pair_bracket   -> [|]
-        //   A   pair_paren     -> (|)
-        //   Z   pair_brace     -> {|}
-        //   F   pair_quote     -> "|"
-        //   R   シングルクォートは単体入力。
-        //
-        // 薙刀式＋NUM（条件付きレイヤー14・15で次の3キーだけを変更）
-        //   Q   pair_kagi      -> 「|」
-        //   A   pair_jp_paren  -> （|）
-        //   F   pair_jp_quote  -> ”|”
-        //
-        // IMEの設定によって記号の字形や全角・半角は異なる。
-        // Z   Mac: pair_nijukagi / Windows: win_nijukagi -> 『|』
-
-        pair_paren: pair_paren {
+        // NUM sends opening symbols only. Keep IME confirmation for Japanese.
+        open_kagi: open_kagi {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&kp LPAR &kp RPAR &kp LEFT>;
+            wait-ms = <45>;
+            bindings = <&kp LBKT &kp ENTER>;
         };
 
-        pair_bracket: pair_bracket {
+        open_jp_paren: open_jp_paren {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&kp LBKT &kp RIGHT_BRACKET &kp LEFT>;
+            wait-ms = <45>;
+            bindings = <&kp LPAR &kp ENTER>;
         };
 
-        pair_brace: pair_brace {
+        open_nijukagi: open_nijukagi {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&kp LBRC &kp RIGHT_BRACE &kp LEFT>;
+            wait-ms = <45>;
+            bindings = <&kp LBRC &kp ENTER>;
         };
 
-        pair_quote: pair_quote {
+        open_jp_quote: open_jp_quote {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&kp DOUBLE_QUOTES &kp DOUBLE_QUOTES &kp LEFT>;
+            wait-ms = <45>;
+            bindings = <&kp DOUBLE_QUOTES &kp ENTER>;
         };
 
+        win_open_nijukagi: win_open_nijukagi {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <45>;
+            bindings = <&kp Z &kp LBKT &kp ENTER>;
+        };
+
+        // Pair macros for non-NUM combos.
         // 「|」
 
         // IMEで未確定になる環境用。自動確定時にはEnterで改行されるため注意。
@@ -514,16 +508,6 @@
             #binding-cells = <0>;
             wait-ms = <45>;
             bindings = <&kp Z &kp X &kp Z &kp C &kp ENTER &kp LEFT>;
-        };
-
-        // 全角ダブルクォート（NUM + F）
-        // 日本語入力中にダブルクォートを2回送り、確定後に1文字左へ移動する。
-        // 実際の字形・全角／半角はIMEの記号設定に依存する。
-        pair_jp_quote: pair_jp_quote {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp DOUBLE_QUOTES &kp DOUBLE_QUOTES &kp ENTER &kp LEFT>;
         };
 
         // ---------------------------------------------------------------------
@@ -579,6 +563,24 @@
             bindings = <&bootloader>, <&none>;
         };
 
+        peek_key: peek_key {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <450>;
+            quick-tap-ms = <0>;
+            flavor = "tap-preferred";
+            bindings = <&dial>, <&kp>;
+        };
+
+        peek_dial: peek_dial {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <450>;
+            quick-tap-ms = <0>;
+            flavor = "tap-preferred";
+            bindings = <&dial>, <&dial>;
+        };
+
         esc_alt: esc_alt {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -604,6 +606,79 @@
             quick-tap-ms = <0>;
             flavor = "tap-preferred";
             bindings = <&mac_nav_hold>, <&kp>;
+        };
+
+        // NUM: keep Shift active for other keys while these keys are disabled.
+        num_dot: num_dot {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOT>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_zero: num_zero {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N0>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_slash: num_slash {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOLLAR>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_minus: num_minus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BACKSLASH>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_quote: num_quote {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp PERCENT>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_y: num_y {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp KP_DIVIDE>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_h: num_h {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp KP_MINUS>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_n: num_n {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp EQUAL>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        num_v: num_v {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BACKSLASH>, <&none>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
         };
 
         mac_next_app: mac_next_app {
@@ -961,6 +1036,20 @@
             layers = <LY_MAC>;
         };
 
+        // Keep LY_WIN active underneath so transparent keys and OS detection
+        // retain Windows behavior. Both exits explicitly return to LY_WIN.
+        win_browse_combo {
+            bindings = <&tog LY_WIN_BROWSE>;
+            key-positions = <29 14>;
+            layers = <LY_WIN>;
+        };
+
+        win_media_combo {
+            bindings = <&tog LY_WIN_MEDIA>;
+            key-positions = <30 15>;
+            layers = <LY_WIN>;
+        };
+
         // Settingsレイヤー（Mac / Windows共通）
         //
         // 英数・薙刀式のいずれからも、40、26、11の3キー同時押しで移動する。
@@ -1070,7 +1159,7 @@
             bindings = <
                 &esc_alt 0 ESCAPE  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp UP  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp DOUBLE_QUOTES
                 &ng_ctrl 0 TAB  &kp A  &kp S  &kp D  &kp F  &kp G  &kp LEFT  &kp ENTER  &kp RIGHT  &kp H  &kp J  &kp K  &kp L  &kp MINUS  &kp SEMI
-                &shcap  &kp Z  &kp X  &kp C  &kp V  &kp B  &dial 5  &kp DOWN  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
+                &shcap  &kp Z  &kp X  &kp C  &kp V  &kp B  &peek_dial 6 5  &kp DOWN  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
                 &ng_cmd 0 0  &mac_nav_key 0 SPACE  &layertap LY_NUM DEL  &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &ng_on
             >;
             sensor-bindings = <&base_dial>;
@@ -1086,7 +1175,7 @@
             bindings = <
 &esc_alt 0 ESCAPE  &ng Q  &ng W  &ng E        &ng R      &ng T                                    &kp UP                &ng Y                  &ng U              &ng I      &ng O    &ng P     &fullwidth_slash
 &ng_ctrl 0 TAB       &ng A  &ng S  &ng D        &ng F      &ng G                          &kp LEFT  &kp ENTER  &kp RIGHT  &ng H                  &ng J              &ng K      &ng L    &ng SEMI  &kp EXCL
-&shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &dial 5              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
+&shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &peek_dial 6 5              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                                    &ng_cmd 0 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
             >;
             sensor-bindings = <&base_dial>;
@@ -1098,16 +1187,15 @@
         // =====================================================================
         //
         // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
-        // 左手は上段から角括弧、丸括弧、波括弧。開き括弧とダブルクォートは
-        // ペアで入力し、カーソルを内側へ戻す。右手の数字は左親指のShift（43）で記号に切り替える。
+        // Q・A・Z・Fは単体入力。右手の数字は左親指のShift（43）で記号に切り替える。
         // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
 
         numbers {
             bindings = <
-&kp ESCAPE  &pair_bracket  &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &kp KP_DIVIDE  &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &kp PERCENT
-&none       &pair_paren    &kp RPAR           &kp LS(SEMI)  &pair_quote       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_MINUS   &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &kp BACKSLASH
-&none       &pair_brace    &kp RIGHT_BRACE    &kp PIPE      &kp BACKSLASH     &kp GRAVE      &kp LG(N0)                &kp LC(DOWN_ARROW)                 &kp EQUAL      &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &kp DOLLAR
-                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &kp N0  &kp DOT
+&kp ESCAPE  &kp LBKT       &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &num_y         &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &num_quote
+&none       &kp LPAR       &kp RPAR           &kp LS(SEMI)  &kp DOUBLE_QUOTES       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &num_h         &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &num_minus
+&none       &kp LBRC       &kp RIGHT_BRACE    &kp PIPE      &num_v            &kp GRAVE      &kp LG(N0)                &kp LC(DOWN_ARROW)                 &num_n         &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &num_slash
+                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &num_zero  &num_dot
             >;
             label = "Numbers";
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -1153,7 +1241,7 @@
             bindings = <
 &to LY_MAC   &kp LS(COMMA)    &kp LS(PERIOD)  &none   &kp LS(LG(R))          &kp LG(J)                          &trans          &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &kp LC(LS(TAB))  &kp LC(TAB)     &trans  &kp LG(W)              &read_later                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans           &trans          &trans  &kp LS(LG(BACKSLASH))  &trans       &kp K_MUTE            &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans           &trans          &trans  &kp LS(LG(BACKSLASH))  &trans       &peek_key 6 K_MUTE    &trans          &trans  &trans  &trans  &trans  &trans  &trans
                                          &trans  &kp SPACE  &trans                                             &trans  &trans  &to LY_MAC
             >;
             label = "Browse";
@@ -1168,7 +1256,7 @@
             bindings = <
 &to LY_MAC  &none  &none  &kp LG(LC(A))             &kp LC(LG(S))         &kp LC(LG(G))                             &kp LG(LEFT)              &none            &none              &none       &none  &none  &none
 &none  &kp LS(LEFT)  &kp LS(RIGHT)  &kp LG(LC(P))             &kp LG(LC(F))         &kp LG(S)                       &kp LEFT  &none          &kp RIGHT  &none            &none              &none       &none  &none  &none
-&none  &none  &none          &kp LS(LG(LEFT_BRACKET))  &kp LS(LEFT_BRACKET)  &kp LS(RIGHT_BRACKET)  &kp SPACE          &kp LG(RIGHT)             &none            &none              &none       &none  &none  &none
+&none  &none  &none          &kp LS(LG(LEFT_BRACKET))  &kp LS(LEFT_BRACKET)  &kp LS(RIGHT_BRACKET)  &peek_key 6 SPACE  &kp LG(RIGHT)             &none            &none              &none       &none  &none  &none
                              &none                     &kp SPACE             &none                                                               &kp C_VOLUME_UP  &kp C_VOLUME_DOWN  &kp K_MUTE
             >;
             label = "Media";
@@ -1231,16 +1319,15 @@
         // US配列の記号を使用し、エンコーダーによる拡大・縮小にはCtrlを使用する。
         //
         // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
-        // 左手は上段から角括弧、丸括弧、波括弧。開き括弧とダブルクォートは
-        // ペアで入力し、カーソルを内側へ戻す。右手の数字は左親指のShift（43）で記号に切り替える。
+        // Q・A・Z・Fは単体入力。右手の数字は左親指のShift（43）で記号に切り替える。
         // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
 
         win_num {
             bindings = <
-&kp ESCAPE  &pair_bracket  &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &kp KP_DIVIDE  &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &kp PERCENT
-&none       &pair_paren    &kp RPAR           &kp LS(SEMI)  &pair_quote       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &kp KP_MINUS   &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &kp BACKSLASH
-&none       &pair_brace    &kp RIGHT_BRACE    &kp PIPE      &kp BACKSLASH     &kp GRAVE      &kp LC(N0)                &kp LC(DOWN_ARROW)                 &kp EQUAL      &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &kp DOLLAR
-                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &kp N0  &kp DOT
+&kp ESCAPE  &kp LBKT       &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &num_y         &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &num_quote
+&none       &kp LPAR       &kp RPAR           &kp LS(SEMI)  &kp DOUBLE_QUOTES       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &num_h         &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &num_minus
+&none       &kp LBRC       &kp RIGHT_BRACE    &kp PIPE      &num_v            &kp GRAVE      &kp LC(N0)                &kp LC(DOWN_ARROW)                 &num_n         &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &num_slash
+                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &num_zero  &num_dot
             >;
             label = "win_num";
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
@@ -1305,9 +1392,9 @@
         mac_jp_num {
             display-name = "MAC JP Num";
             bindings = <
-                &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &pair_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &open_jp_paren  &trans  &trans  &open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -1321,9 +1408,9 @@
         win_jp_num {
             display-name = "WIN JP Num";
             bindings = <
-                &trans  &pair_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &pair_jp_paren  &trans  &trans  &pair_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &win_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &open_jp_paren  &trans  &trans  &open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &win_open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
@@ -1339,6 +1426,32 @@
                       &trans  &trans  &trans                                    &trans  &trans  &trans
             >;
             label = "Win Thumb";
+        };
+
+        // Layer 17: Chrome / Firefox. R,T,G use Sadie Browse commands.
+        win_browse {
+            display-name = "Win Browse";
+            bindings = <
+&to LY_WIN  &kp LS(COMMA)  &kp LS(PERIOD)  &none   &kp LC(LS(N7))  &kp LC(LS(N8))               &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans      &kp LC(PG_UP)  &kp LC(PG_DN)   &trans  &kp LC(W)       &kp LC(LS(N9))   &trans      &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans      &trans         &trans          &trans  &kp LC(LS(A))   &trans       &kp K_MUTE       &trans          &trans  &trans  &trans  &trans  &trans  &trans
+                                           &kp LCTRL  &kp SPACE  &kp DEL                                         &kp BACKSPACE  &kp ENTER  &to LY_WIN
+            >;
+            label = "Win Browse";
+            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN>;
+        };
+
+        // Layer 18: VLC 3.x, Windows defaults (US layout).
+        win_media {
+            display-name = "Win Media";
+            bindings = <
+&to LY_WIN  &none  &none  &kp B      &kp V             &kp LS(V)                        &kp LS(P)               &none  &none  &none  &none  &none  &none
+&none       &kp P  &kp N  &kp E      &kp F             &kp T              &kp LA(LEFT)  &none    &kp LA(RIGHT)  &none  &none  &none  &none  &none  &none
+&none       &none  &none  &kp EQUAL  &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp SPACE      &kp LS(N)               &none  &none  &none  &none  &none  &none
+                          &none      &kp SPACE         &none                                                    &kp C_VOLUME_UP  &kp C_VOLUME_DOWN  &kp K_MUTE
+            >;
+            label = "Win Media";
+            sensor-bindings = <&inc_dec_kp LA(RIGHT) LA(LEFT)>;
         };
     };
 

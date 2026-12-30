@@ -3,7 +3,7 @@
 #include <string.h>
 
 int main(void) {
-    for (int layer=0;layer<=16;layer++) for (int side=0;side<2;side++) {
+    for (int layer=0;layer<=18;layer++) for (int side=0;side<2;side++) {
         const struct guide_row *rows=guide_list(layer,side);
         if (!rows) continue;
         unsigned i=0;
@@ -21,6 +21,13 @@ int main(void) {
         }
         assert(i<=11);
     }
+    assert(guide_list(17,false)==win_browse_left && !guide_list(17,true));
+    assert(guide_list(18,false)==vlc_left && !guide_list(18,true));
+    for (int i=0;i<9;i++) assert(win_browse_left[i].key=="ASFVRTGQW"[i]);
+    for (int i=0;i<11;i++) assert(vlc_left[i].key=="ASERTDFGCVB"[i]);
+    assert(!strcmp(win_browse_left[3].action,"Tab Search"));
+    assert(!strcmp(vlc_left[5].action,"Next Frame"));
+    assert(!strcmp(vlc_left[7].action,"Show Time"));
     assert(guide_list(6,false)==media_left && !guide_list(6,true));
     for (int i=0;i<11;i++) assert(media_left[i].key=="ASERTDFGCVB"[i]);
     assert(!media_left[11].key);

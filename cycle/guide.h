@@ -22,8 +22,9 @@ static void draw_list(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
     int count=0;
     while (rows[count].key) count++;
     int height=stride==136 ? 136 : 140;
-    bool media=rows==media_left;
-    int header=media ? 15 : rows==browse_left ? 18 : 0;
+    bool media=rows==media_left || rows==vlc_left;
+    bool browse=rows==browse_left || rows==win_browse_left;
+    int header=media ? 15 : browse ? 18 : 0;
     int pitch=MIN(18,(height-header)/count);
     int top=header+(height-header-pitch*count)/2;
     lv_draw_label_dsc_t label;
@@ -35,7 +36,7 @@ static void draw_list(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
         lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
         lv_draw_label_dsc_t title;
         init_label_dsc(&title,LVGL_FOREGROUND,&lv_font_montserrat_12,LV_TEXT_ALIGN_CENTER);
-        lv_canvas_draw_text(p,0,0,68,&title,media ? "INFUSE" : "BROWSE");
+        lv_canvas_draw_text(p,0,0,68,&title,rows==vlc_left ? "VLC" : media ? "INFUSE" : "BROWSE");
         lv_canvas_draw_rect(p,1,header-1,66,1,&ink);
         blit_rows(dst,stride,0,src,header);
     }
@@ -44,7 +45,7 @@ static void draw_list(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
         int y=media ? 1 : (pitch-10)/2;
         if (media && (i==2 || i==5 || i==8))
             lv_canvas_draw_rect(p,12,0,55,1,&ink);
-        if ((rows==browse_left && (i==4 || i==7)) ||
+        if ((browse && (i==4 || i==7)) ||
             ((rows==mac_nav_left || rows==win_nav_left) && (i==4 || i==6 || i==8)))
             lv_canvas_draw_rect(p,1,0,66,1,&ink);
         if (rows[i].key==' ') {
@@ -88,7 +89,8 @@ static void guide(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
     init_label_dsc(&action,LVGL_FOREGROUND,&lv_font_unscii_8,LV_TEXT_ALIGN_CENTER);
     lv_draw_rect_dsc_t ink;
     init_rect_dsc(&ink,LVGL_FOREGROUND);
-    int height=stride-24, pitch=num ? 29 : 54, count=num ? 3 : 2;
+    // The right display reserves 20px for its layer badge below the hint.
+    int height=num ? 112 : stride-24, pitch=num ? 29 : 54, count=num ? 3 : 2;
     for (int i=0;i<stride*68;i++) dst[i]=LVGL_BACKGROUND;
     for (int r=0;r<count;r++) {
         lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
@@ -143,7 +145,7 @@ static void guide(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
     }
     lv_canvas_draw_rect(p,1,rest,66,1,&ink);
     action.letter_space=-1;
-    const char *aux=!num ? "Push Menu" : right ? "C+Dir CP" :
+    const char *aux=!num ? "Push Menu" : right ? (shift ? "SHIFT" : "C+Dir CP") :
                     (flags & INPUT_WIN) ? "Push C0" : "Push G0";
     lv_canvas_draw_text(p,0,rest+7,68,&action,aux);
     blit_rows(dst,stride,count*pitch,src,rest+24);

@@ -2,7 +2,7 @@ import CoreBluetooth
 import Foundation
 
 // The keyboard is already paired as a macOS HID device. Hold an app-level
-// connection only during a sync, to release Studio's low-latency subscription.
+// connection between syncs only while live overlay notifications are enabled.
 final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private let service = CBUUID(string: "00000000-0196-6107-c967-c5cfb1c2482a")
     private let channel = CBUUID(string: "00000001-0196-6107-c967-c5cfb1c2482a")
@@ -12,6 +12,18 @@ final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDele
     private var pending = Data()
     private var timeout: Timer?
     private var completion: ((Result<Date,Error>) -> Void)?
+    var overlay: ((Bytes) -> Void)?
+    var lost: (() -> Void)?
+    private var channelRef: CBCharacteristic?
+    func releaseWatch() {
+        guard completion == nil else { return }
+        channelRef = nil
+        if let peer = device {
+            peer.delegate = nil
+            if manager.state == .poweredOn { manager.cancelPeripheralConnection(peer) }
+        }
+        device = nil
+    }
     var changed: (() -> Void)?
 
     override init() {
@@ -35,26 +47,34 @@ final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDele
     }
 
     func sync(_ peer: CBPeripheral, host: HostStatus, done: @escaping (Result<Date,Error>) -> Void) {
+        if device !== peer { releaseWatch() }
         completion = done
         rpc = ClockExchange(host: host)
+        rpc.overlay = overlay
         device = peer
         peer.delegate = self
         timeout = Timer.scheduledTimer(withTimeInterval: 35, repeats: false) { [weak self] _ in
             self?.finish(.failure(SyncError.timeout))
         }
-        manager.connect(peer)
+        if let c = channelRef, c.isNotifying, peer.state == .connected {
+            pending = Data(rpc.first)
+            writeNext(peer,c)
+        } else { manager.connect(peer) }
     }
 
     private func finish(_ result: Result<Date,Error>) {
-        guard let done = completion else { return }
+        guard let done = completion else {
+            if device != nil { releaseWatch(); lost?() }
+            return
+        }
         completion = nil
         timeout?.invalidate()
         pending.removeAll()
-        if let peer = device {
-            peer.delegate = nil
-            if manager.state == .poweredOn { manager.cancelPeripheralConnection(peer) }
+        if case .success = result, rpc.listening, overlay != nil {
+            done(result)
+            return
         }
-        device = nil
+        releaseWatch()
         done(result)
     }
 
@@ -83,6 +103,7 @@ final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDele
     func peripheral(_ peer: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) {
         guard peer === device, c.uuid == channel else { return }
         guard error == nil, c.isNotifying else { return finish(.failure(SyncError.rejected)) }
+        channelRef = c
         pending = Data(rpc.first)
         writeNext(peer, c)
     }
@@ -107,7 +128,7 @@ final class BluetoothClock: NSObject, CBCentralManagerDelegate, CBPeripheralDele
                 pending = Data(frame)
                 writeNext(peer, c)
             }
-            if let date = rpc.confirmed { finish(.success(date)) }
+            if completion != nil, let date = rpc.confirmed { finish(.success(date)) }
         } catch { finish(.failure(error)) }
     }
 }

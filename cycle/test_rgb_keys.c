@@ -2,7 +2,7 @@
 #include "rgb_keys.h"
 
 int main(void) {
-    for (unsigned i = 0; i <= 16; i++) {
+    for (unsigned i = 0; i <= 18; i++) {
         uint32_t c = layer_color(i, false);
         bool num = i == 2 || i == 10 || i == 14 || i == 15;
         assert((c == 0) == (i == 0 || i == 1 || i == 8 || i == 9));
@@ -10,6 +10,8 @@ int main(void) {
         if (num) assert(c == 0xff5400 && layer_color(i, true) == 0xff0058);
         if (c) assert((c >> 16) == 255 || ((c >> 8) & 255) == 255 || (c & 255) == 255);
     }
+    assert(layer_color(17,false)==layer_color(5,false));
+    assert(layer_color(18,false)==layer_color(6,false));
     struct rgb_transition state = {0};
     uint8_t b = 80;
     uint32_t num = layer_color(2, false), sym = layer_color(2, true);

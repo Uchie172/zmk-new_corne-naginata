@@ -31,11 +31,13 @@ static bool draw_overlay(bool show_guide,struct dial_state current) {
         overlay = lv_canvas_create(lv_layer_top());
         if (!overlay) return false;
     }
-    int stride=remaining>0 ? 160 : 136;
+    bool option=current.flags & INPUT_OPTION;
+    int stride=(remaining>0 || option) ? 160 : 136;
     lv_canvas_set_buffer(overlay,buf,stride,68,LV_IMG_CF_TRUE_COLOR);
     lv_obj_align(overlay,LV_ALIGN_TOP_LEFT,160-stride,0);
     if (remaining<=0) {
-        guide(panel,pixels,buf,stride,false,current.layer,current.flags);
+        if (option) option_view(panel,pixels,buf,false,current.flags & INPUT_SHIFT);
+        else guide(panel,pixels,buf,stride,false,current.layer,current.flags);
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
         if (current.layer==7 && draw_rgb_notice()) {
             blit_rows(buf,stride,68,pixels,68);

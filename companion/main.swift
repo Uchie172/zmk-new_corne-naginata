@@ -6,6 +6,25 @@ final class Companion: NSObject, NSApplicationDelegate {
     let last = NSMenuItem(title: "未同期", action: nil, keyEquivalent: "")
     let manual = NSMenuItem(title: "今すぐ同期", action: #selector(force), keyEquivalent: "s")
     let bluetooth = BluetoothClock()
+    let overlay = Overlay()
+    private let usbQueue = DispatchQueue(label:"Sadie.USB")
+    private var monitor: USBWatch?
+    private func received(_ data:Bytes) {
+        overlay.update(data,app:host?.app ?? "",smart:host?.profile.rawValue ?? 0)
+    }
+    private func closeMonitor() {
+        monitor?.stop.signal()
+        monitor=nil
+        bluetooth.releaseWatch()
+    }
+    private func configureOverlay() {
+        if overlay.enabled {
+            bluetooth.overlay = { [weak self] data in self?.received(data) }
+        } else {
+            bluetooth.overlay=nil
+            closeMonitor()
+        }
+    }
     let ime = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let audio = AudioMonitor()
     let appName = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -21,7 +40,7 @@ final class Companion: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        menu.addItem(withTitle: "Sadie Companion  0.8.0", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Sadie Companion  0.9.1", action: nil, keyEquivalent: "")
         menu.addItem(status)
         menu.addItem(last)
         menu.addItem(ime)
@@ -30,6 +49,15 @@ final class Companion: NSObject, NSApplicationDelegate {
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(playback(_:)),
             name: Notification.Name("com.apple.Music.playerInfo"), object: nil)
         menu.addItem(.separator())
+        let guide=menu.addItem(withTitle:"オーバーレイ",action:nil,keyEquivalent:"")
+        guide.submenu=overlay.menu
+        overlay.indicate = { [weak self] label,color in
+            self?.item.button?.attributedTitle=NSAttributedString(string:label.isEmpty ? "" : " "+label,
+                attributes:[.foregroundColor:color,.font:NSFont.systemFont(ofSize:12,weight:.semibold)])
+        }
+        configureOverlay()
+        overlay.changed = { [weak self] in self?.configureOverlay();self?.force() }
+        bluetooth.lost = { [weak self] in self?.overlay.reset();self?.next = .distantPast }
         manual.target = self
         menu.addItem(manual)
         menu.addItem(withTitle: "終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -132,6 +160,9 @@ final class Companion: NSObject, NSApplicationDelegate {
             return
         }
         guard route != path || Date() >= next else { return }
+        if route != path { closeMonitor(); overlay.reset() }
+        monitor?.stop.signal()
+        monitor=nil
         path = route
         busy = true
         manual.isEnabled = false
@@ -151,8 +182,32 @@ final class Companion: NSObject, NSApplicationDelegate {
     }
 
     func syncUSB(_ port: String, _ current: HostStatus, fallback: Bool) {
-        DispatchQueue.global(qos: .utility).async {
-            let result = Result { try synchronize(port, host: current) }
+        bluetooth.releaseWatch()
+        let watch=USBWatch()
+        monitor=watch
+        if overlay.enabled {
+            watch.update = { [weak self,weak watch] data in
+                DispatchQueue.main.async {
+                    guard let self, let watch, self.monitor === watch else { return }
+                    self.received(data)
+                }
+            }
+        }
+        watch.lost = { [weak self,weak watch] in
+            DispatchQueue.main.async {
+                guard let self, let watch, self.monitor === watch else { return }
+                self.overlay.reset()
+                self.next = .distantPast
+            }
+        }
+        usbQueue.async {
+            var reported=false
+            watch.ready = { date in
+                reported=true
+                DispatchQueue.main.async { self.complete(.success(date),via:"USB") }
+            }
+            let result = Result { try synchronize(port, host: current, watch:watch) }
+            if reported { return }
             DispatchQueue.main.async {
                 if case .failure = result, fallback, let peripheral = try? self.bluetooth.connected() {
                     self.bluetooth.sync(peripheral, host: current) { self.complete($0, via: "Bluetooth") }
@@ -164,6 +219,8 @@ final class Companion: NSObject, NSApplicationDelegate {
     }
 
     func waiting(_ error: SyncError) {
+        closeMonitor()
+        overlay.reset()
         path = nil
         status.title = error.rawValue
         icon(error == .disconnected ? "clock" : "exclamationmark.circle")
@@ -171,6 +228,7 @@ final class Companion: NSObject, NSApplicationDelegate {
 
     func complete(_ result: Result<Date, Error>, via transport: String) {
         if case .success = result { lastTransport = transport }
+        if !overlay.enabled { closeMonitor() }
         busy = false
         manual.isEnabled = true
         if pending || HostStatus.current() != host {
@@ -180,11 +238,12 @@ final class Companion: NSObject, NSApplicationDelegate {
         }
         switch result {
         case .success(let date):
-            next = date.addingTimeInterval(host?.profile == SmartApp.other && host?.playing == nil ? 900 : 30)
+            next = date.addingTimeInterval(!overlay.enabled && host?.profile == SmartApp.other && host?.playing == nil ? 900 : 30)
             status.title = "同期済み  ·  " + transport
             last.title = "前回の同期  " + date.formatted(date: .numeric, time: .standard)
             icon("checkmark.circle")
         case .failure(let error):
+            overlay.reset()
             next = Date().addingTimeInterval(30)
             status.title = (error as? SyncError)?.rawValue ?? "同期失敗"
             icon("exclamationmark.circle")

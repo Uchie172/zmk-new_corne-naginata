@@ -18,8 +18,8 @@ static inline int dial_action_for(int layer, int base, bool selecting) {
     case 2: case 10: case 14: case 15: return ZOOM;
     case 3: case 11: return selecting ? SELECTING : PAGE_KEYS;
     case 4: case 12: return TILE;
-    case 5: return VOLUME;
-    case 6: return ARROWS;
+    case 5: case 17: return VOLUME;
+    case 6: case 18: return ARROWS;
     case 7: return BRIGHT;
     default: return -1;
     }
@@ -34,7 +34,7 @@ static inline uint8_t grid_flags(uint8_t flags, int layer, bool option, bool shi
 }
 
 static inline bool dial_valid(struct dial_state s) {
-    return mac_valid(s.mac) && s.layer <= 16 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 64 &&
+    return mac_valid(s.mac) && s.layer <= 18 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 64 &&
            (!(s.flags & INPUT_OPTION) || (!(s.flags & (INPUT_WIN | INPUT_NUM)) && s.base == s.action)) &&
            (!(s.flags & INPUT_SHIFT) || (s.flags & (INPUT_NUM | INPUT_OPTION))) &&
            (!(s.flags & INPUT_NUM) || s.action == ZOOM);

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Sadie Browse",
+  "version": "0.1.0",
+  "description": "Sadie の Windows Browse 用リーダー、翻訳、あとで読む",
+  "permissions": ["activeTab", "scripting", "bookmarks"],
+  "background": { "service_worker": "background.js" },
+  "commands": {
+    "reader": {
+      "suggested_key": {"default": "Ctrl+Shift+7"},
+      "description": "記事を読みやすく表示・元に戻す"
+    },
+    "translate": {
+      "suggested_key": {"default": "Ctrl+Shift+8"},
+      "description": "確認してから Google 翻訳で日本語に翻訳"
+    },
+    "later": {
+      "suggested_key": {"default": "Ctrl+Shift+9"},
+      "description": "Sadie Read Later にブックマークして閉じる"
+    }
+  }
+}

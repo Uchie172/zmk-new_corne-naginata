@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// US layout, Universal Cmd layer. Nine bits per row, centered in 13x22 cells.
+// US layout, Universal Cmd layer. Nine bits per row, doubled vertically below each key legend.
 // Rows follow QWERT / ASDFG / ZXCVB and YUIOP / HJKL; / NM,./.
 static const uint16_t option_glyphs[2][2][15][11] = {
     {
@@ -81,24 +81,22 @@ static inline bool option_dead(bool right, bool shift, int key) {
 }
 
 #ifdef CONFIG_NICE_VIEW_WIDGET_STATUS
-static inline void draw_option_grid(lv_obj_t *canvas, bool right, bool shift) {
+static inline void option_symbols(lv_obj_t *canvas, bool right, bool shift, int line) {
     lv_img_dsc_t *img = lv_canvas_get_img(canvas);
-    for (int i = 0; i < 15; i++) {
-        int x = 2 + 13 * (i % 5), y = 1 + 22 * (i / 5);
-        const uint16_t *glyph = option_glyphs[shift][right][i];
-        for (int row = 0; row < 11; row++)
-            for (int col = 0; col < 9; col++)
+    for (int c=0; c<5; c++) {
+        int i=line*5+c, x=2+13*c;
+        const uint16_t *glyph=option_glyphs[shift][right][i];
+        for (int row=0; row<11; row++)
+            for (int col=0; col<9; col++)
                 if (glyph[row] & (256 >> col))
-                    lv_img_buf_set_px_color(img, x+2+col, y+5+row, LVGL_FOREGROUND);
-        if (option_dead(right, shift, i))
-            for (int j = 3; j < 10; j++)
-                lv_img_buf_set_px_color(img, x+j, y+18, LVGL_FOREGROUND);
-        if (i % 5 < 4)
-            for (int j = 1; j < 20; j++)
-                lv_img_buf_set_px_color(img, x+12, y+j, LVGL_FOREGROUND);
-        if (i < 10)
-            for (int j = 0; j < 13; j++)
-                lv_img_buf_set_px_color(img, x+j, y+21, LVGL_FOREGROUND);
+                    for (int dy=0; dy<2; dy++)
+                        lv_img_buf_set_px_color(img,x+2+col,16+2*row+dy,LVGL_FOREGROUND);
+        if (option_dead(right,shift,i))
+            for (int j=3; j<10; j++)
+                lv_img_buf_set_px_color(img,x+j,41,LVGL_FOREGROUND);
+        if (c<4)
+            for (int j=12; j<46; j++)
+                lv_img_buf_set_px_color(img,x+12,j,LVGL_FOREGROUND);
     }
 }
 #endif

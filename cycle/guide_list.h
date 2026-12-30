@@ -40,6 +40,17 @@ static inline bool guide_dot(char c,int x,int y) {
 }
 
 struct guide_row { char key; const char *action; };
+static const struct guide_row vlc_left[] = {
+    {'A',"Prev Video"}, {'S',"Next Video"},
+    {'E',"Audio"}, {'R',"Sub Track"}, {'T',"Sub Toggle"},
+    {'D',"Next Frame"}, {'F',"Full Screen"}, {'G',"Show Time"},
+    {'C',"Speed 1x"}, {'V',"Speed -"}, {'B',"Speed +"}, {0}
+};
+static const struct guide_row win_browse_left[] = {
+    {'A',"Prev Tab"}, {'S',"Next Tab"}, {'F',"Close Tab"}, {'V',"Tab Search"},
+    {'R',"Reader"}, {'T',"Translate"}, {'G',"Read Later"},
+    {'Q',"Speed -"}, {'W',"Speed +"}, {0}
+};
 static const struct guide_row media_left[] = {
     {'A',"Prev Video"}, {'S',"Next Video"},
     {'E',"Audio"}, {'R',"Sub Track"}, {'T',"Sub Toggle"},
@@ -80,6 +91,8 @@ static const struct guide_row win_fn_right[] = {
 
 static inline const struct guide_row *guide_list(int layer,bool right) {
     switch (layer) {
+    case 18: return right ? 0 : vlc_left;
+    case 17: return right ? 0 : win_browse_left;
     case 6: return right ? 0 : media_left;
     case 5: return right ? 0 : browse_left;
     case 4: return right ? mac_nav_right : mac_nav_left;

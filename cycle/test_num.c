@@ -17,10 +17,20 @@ int main(void) {
         }
         assert(strlen(num_row(true, shift, 3)) == 3);
     }
+    for (int r = 0; r < 3; r++) {
+        assert(num_row(true, false, r)[0] == "/-="[r]);
+        assert(num_row(true, true, r)[5] == ' ');
+        assert(num_row(true, false, r)[5] != ' ');
+        assert(num_row(true, true, r)[0] == ' ');
+    }
+    assert(num_row(false, false, 2)[4] == 92);
+    assert(num_row(false, true, 2)[4] == ' ');
+    assert(!strcmp(num_row(true, true, 3), "E  "));
+    assert(!strcmp(num_row(true, false, 3), "E0."));
     for (int i = 0; i < 10; i++) {
         int r = i ? 2 - (i-1)/3 : 3;
         int c = i ? 1 + (i-1)%3 : 1;
         assert(num_row(true, false, r)[c] == '0' + i);
-        assert(num_row(true, true, r)[c] == ")!@#$%^&*("[i]);
+        assert(num_row(true, true, r)[c] == " !@#$%^&*("[i]);
     }
 }

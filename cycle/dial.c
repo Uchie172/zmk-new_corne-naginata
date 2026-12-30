@@ -16,7 +16,7 @@
 #include "tile_preview.h"
 #include "guide.h"
 #include <zmk/endpoints.h>
-#include "option_grid.h"
+#include "option_view.h"
 #include "notice.h"
 
 #include <zmk/rgb_underglow.h>
@@ -63,8 +63,12 @@ struct dial_state dial_current(void) {
 #define WIN_NAV DT_PROP_BY_IDX(DT_NODELABEL(win_nav_cycle), reset_layers, 0)
 static atomic_t mac_tile, win_tile;
 static void refresh(void);
+static atomic_t overlay_peek;
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
 #include "clock_rpc.h"
+#include "overlay_rpc.h"
+#else
+static inline void overlay_changed(void) {}
 #endif
 #include "volume_overlay.h"
 
@@ -237,6 +241,7 @@ static void draw_dial_badge(void) {
     unsigned action = state.action;
     unsigned profile = (state.flags & INPUT_WIN) ? APP_OTHER : state.mac.profile;
     unsigned badge_id = action == SMART_DIAL ? action + profile*ACTION_COUNT : action;
+    if (state.layer==18) badge_id += (APP_COUNT+1)*ACTION_COUNT;
     if (badge && previous == badge_id) return;
     if (!badge) {
         badge = lv_canvas_create(lv_scr_act());
@@ -265,7 +270,7 @@ static void draw_dial_badge(void) {
     } else if (action==ARROWS) {
         label.font=&lv_font_unscii_8;
         label.letter_space=-1;
-        lv_canvas_draw_text(panel,2,3,64,&label,"SEEK 15s");
+        lv_canvas_draw_text(panel,2,3,64,&label,state.layer==18 ? "SEEK 10s" : "SEEK 15s");
         lv_canvas_draw_text(panel,2,13,64,&label,"PUSH Play");
     } else lv_canvas_draw_text(panel, 2, (24 - label.font->line_height)/2, 64, &label, text);
     for (int y = 0; y < 24; y++)
@@ -298,16 +303,10 @@ static void render(struct k_work *work) {
     logo_layout(compact);
     draw_dial_badge();
     bool preview=current.action==TILE && atomic_get((current.flags & INPUT_WIN) ? &win_tile : &mac_tile);
-    if (draw_overlay(m.page==CLOSED && !preview && (current.layer==5 || current.layer==6 || has_guide(current.layer)),current)) return;
+    if (draw_overlay(m.page==CLOSED && !preview && ((current.flags & INPUT_OPTION) || guide_list(current.layer,false) || has_guide(current.layer)),current)) return;
     lv_canvas_fill_bg(panel, LVGL_BACKGROUND, LV_OPA_COVER);
     if (m.page == CLOSED) {
-        unsigned flags = dial_current().flags;
-        if (flags & INPUT_OPTION) {
-            draw_option_grid(panel, false, flags & INPUT_SHIFT);
-            rotate_canvas(panel, pixels);
-        } else {
-            draw_profiles(compact);
-        }
+        draw_profiles(compact);
         return;
     }
     lv_draw_label_dsc_t small, big;
@@ -345,7 +344,10 @@ static void refresh(void) {
 static int profile_changed(const zmk_event_t *eh) {
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
     // The clock can keep running, but the last Mac input source belongs to one host.
-    if (as_zmk_endpoint_changed(eh) || as_zmk_ble_active_profile_changed(eh)) set_host((struct mac_status){0}, AUDIO_OFFLINE);
+    if (as_zmk_endpoint_changed(eh) || as_zmk_ble_active_profile_changed(eh)) {
+        atomic_set(&overlay_lease,0);
+        set_host((struct mac_status){0}, AUDIO_OFFLINE);
+    }
 #endif
     if (zmk_display_is_initialized()) refresh();
     return ZMK_EV_EVENT_BUBBLE;
@@ -367,6 +369,7 @@ static int start_profiles(void) {
 SYS_INIT(start_profiles, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
 static int layer_changed(const zmk_event_t *eh) {
+    overlay_changed();
     const struct zmk_layer_state_changed *ev = as_zmk_layer_state_changed(eh);
     if (!ev->state && (ev->layer == fn_layers[0] || ev->layer == fn_layers[1])) {
         k_spinlock_key_t key = k_spin_lock(&lock);
@@ -397,6 +400,11 @@ static uint32_t smart_key(unsigned app, bool back, bool click) {
 static uint32_t held[6];
 static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_event e) {
     unsigned action = b->param1;
+    if (action == 6) {
+        atomic_set(&overlay_peek,1);
+        overlay_changed();
+        return 0;
+    }
     if (action > 5) return -EINVAL;
     if (action >= 2 && action <= 4 && !zmk_keymap_layer_active(fn_layers[0]) &&
         !zmk_keymap_layer_active(fn_layers[1])) return 0;
@@ -410,7 +418,7 @@ static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_eve
         k_spin_unlock(&lock, key);
         if (profile >= 0 && profile != active) zmk_ble_prof_select(profile);
         refresh();
-        if (action == 4) dial_sync_changed();
+        if (action == 4) { dial_sync_changed(); overlay_changed(); }
         return 0;
     }
     enum mode mode = action == 2 || action == 3 ? PAGE_KEYS : menu.mode;
@@ -435,6 +443,11 @@ static int press(struct zmk_behavior_binding *b, struct zmk_behavior_binding_eve
 }
 
 static int release(struct zmk_behavior_binding *b, struct zmk_behavior_binding_event e) {
+    if (b->param1 == 6) {
+        atomic_set(&overlay_peek,0);
+        overlay_changed();
+        return 0;
+    }
     if (b->param1 >= ARRAY_SIZE(held)) return 0;
     uint32_t code = held[b->param1];
     held[b->param1] = 0;
@@ -445,6 +458,7 @@ BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_IN
 
 // Wait for the HID listener, including on release when the grid must disappear.
 static void grid_changed(struct k_work *work) {
+    overlay_changed();
     if (zmk_display_is_initialized()) refresh();
     dial_sync_changed();
 }

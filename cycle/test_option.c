@@ -27,15 +27,22 @@ int main(void) {
             assert(grid_flags(flags,8+nag,true,shift) == flags);
         }
         for (int side = 0; side < 2; side++) {
-            lv_obj_t canvas = {0};
-            draw_option_grid(&canvas, side, shift);
-            for (int i = 0; i < 15; i++) {
-                int x = 4 + i%5*13, y = 6 + i/5*22;
-                int ink = 0;
-                for (int j = 0; j < 11; j++)
-                    for (int k = 0; k < 9; k++) ink += canvas.pixels[y+j][x+k];
-                assert(ink > 0);
-                assert(canvas.pixels[y+13][x+2] == (!shift && (side ? i==1 || i==2 || i==10 : i==2)));
+            for (int r=0; r<3; r++) {
+                lv_obj_t canvas = {0};
+                option_symbols(&canvas,side,shift,r);
+                for (int c=0; c<5; c++) {
+                    int x=4+13*c, i=5*r+c, ink=0;
+                    for (int j=0; j<11; j++)
+                        for (int k=0; k<9; k++) {
+                            int y=16+2*j;
+                            assert(canvas.pixels[y][x+k] == canvas.pixels[y+1][x+k]);
+                            ink += canvas.pixels[y][x+k];
+                        }
+                    assert(ink>0);
+                    assert(canvas.pixels[41][x+2] == (!shift && (side ? i==1 || i==2 || i==10 : i==2)));
+                }
+                for (int y=46; y<68; y++)
+                    for (int x=0; x<68; x++) assert(!canvas.pixels[y][x]);
             }
         }
     }
