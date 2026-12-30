@@ -35,7 +35,7 @@ layers:
   - C
   - V
   - B
-  - '&dial 5'
+  - {t: '&dial 5', h: '&dial 6'}
   - $$mdi:arrow-down-bold$$
   - N
   - M
@@ -84,7 +84,7 @@ layers:
   - '&ng C'
   - '&ng V'
   - '&ng B'
-  - '&dial 5'
+  - {t: '&dial 5', h: '&dial 6'}
   - $$mdi:arrow-down-bold$$
   - '&ng N'
   - '&ng M'
@@ -100,53 +100,53 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   Numbers:
   - $$mdi:keyboard-esc$$
-  - '&pair_bracket'
+  - {t: '[', s: '{'}
   - {t: ']', s: '}'}
   - {t: ;, s: ':'}
   - {t: '''', s: '"'}
   - '~'
   - Ctl+$$mdi:arrow-up-bold$$
-  - KP DIVIDE
+  - {t: KP DIVIDE, s: '$$mdi:minus-circle-outline$$'}
   - {t: '7', s: '&'}
   - {t: '8', s: '*'}
   - {t: '9', s: (}
   - KP MULTIPLY
-  - '%'
+  - {t: '%', s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - '&pair_paren'
+  - (
   - )
   - {t: Sft+;, s: 'Sft+:'}
-  - '&pair_quote'
+  - '"'
   - '&'
   - Ctl+$$mdi:arrow-left-bold$$
   - Ctl+P
   - Ctl+$$mdi:arrow-right-bold$$
-  - KP MINUS
+  - {t: KP MINUS, s: '$$mdi:minus-circle-outline$$'}
   - {t: '4', s: $}
   - {t: '5', s: '%'}
   - {t: '6', s: ^}
   - KP PLUS
-  - {t: \, s: '|'}
+  - {t: \, s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - '&pair_brace'
+  - '{'
   - '}'
   - '|'
-  - {t: \, s: '|'}
+  - {t: \, s: '$$mdi:minus-circle-outline$$'}
   - {t: '`', s: '~'}
   - {t: Gui+0, s: Gui+)}
   - Ctl+$$mdi:arrow-down-bold$$
-  - {t: '=', s: +}
+  - {t: '=', s: '$$mdi:minus-circle-outline$$'}
   - {t: '1', s: '!'}
   - {t: '2', s: '@'}
   - {t: '3', s: '#'}
   - {t: '$$mdi:backspace$$', type: backspace}
-  - $
+  - {t: $, s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - $$mdi:apple-keyboard-shift$$
   - {t: '$$mdi:minus-circle-outline$$', type: held}
   - {t: '$$mdi:keyboard-return$$', type: enter}
-  - {t: '0', s: )}
-  - {t: ., s: '>'}
+  - {t: '0', s: '$$mdi:minus-circle-outline$$'}
+  - {t: ., s: '$$mdi:minus-circle-outline$$'}
   Fn:
   - F1
   - F2
@@ -280,7 +280,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: Sft+Gui+\, s: Sft+Gui+|}
   - {t: '$$mdi:transfer$$', type: trans}
-  - MUTE
+  - {t: MUTE, h: '&dial 6'}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -329,7 +329,7 @@ layers:
   - {t: 'Sft+Gui+[', s: 'Sft+Gui+{'}
   - {t: 'Sft+[', s: 'Sft+{'}
   - {t: 'Sft+]', s: 'Sft+}'}
-  - $$mdi:keyboard-space$$
+  - {t: '$$mdi:keyboard-space$$', h: '&dial 6'}
   - Gui+$$mdi:arrow-right-bold$$
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
@@ -492,53 +492,53 @@ layers:
   - {t: '&win_jp', h: '&univ_win'}
   win_num:
   - $$mdi:keyboard-esc$$
-  - '&pair_bracket'
+  - {t: '[', s: '{'}
   - {t: ']', s: '}'}
   - {t: ;, s: ':'}
   - {t: '''', s: '"'}
   - '~'
   - Ctl+$$mdi:arrow-up-bold$$
-  - KP DIVIDE
+  - {t: KP DIVIDE, s: '$$mdi:minus-circle-outline$$'}
   - {t: '7', s: '&'}
   - {t: '8', s: '*'}
   - {t: '9', s: (}
   - KP MULTIPLY
-  - '%'
+  - {t: '%', s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - '&pair_paren'
+  - (
   - )
   - {t: Sft+;, s: 'Sft+:'}
-  - '&pair_quote'
+  - '"'
   - '&'
   - Ctl+$$mdi:arrow-left-bold$$
   - Ctl+P
   - Ctl+$$mdi:arrow-right-bold$$
-  - KP MINUS
+  - {t: KP MINUS, s: '$$mdi:minus-circle-outline$$'}
   - {t: '4', s: $}
   - {t: '5', s: '%'}
   - {t: '6', s: ^}
   - KP PLUS
-  - {t: \, s: '|'}
+  - {t: \, s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - '&pair_brace'
+  - '{'
   - '}'
   - '|'
-  - {t: \, s: '|'}
+  - {t: \, s: '$$mdi:minus-circle-outline$$'}
   - {t: '`', s: '~'}
   - {t: Ctl+0, s: Ctl+)}
   - Ctl+$$mdi:arrow-down-bold$$
-  - {t: '=', s: +}
+  - {t: '=', s: '$$mdi:minus-circle-outline$$'}
   - {t: '1', s: '!'}
   - {t: '2', s: '@'}
   - {t: '3', s: '#'}
   - {t: '$$mdi:backspace$$', type: backspace}
-  - $
+  - {t: $, s: '$$mdi:minus-circle-outline$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - $$mdi:apple-keyboard-shift$$
   - {t: '$$mdi:minus-circle-outline$$', type: held}
   - {t: '$$mdi:keyboard-return$$', type: enter}
-  - {t: '0', s: )}
-  - {t: ., s: '>'}
+  - {t: '0', s: '$$mdi:minus-circle-outline$$'}
+  - {t: ., s: '$$mdi:minus-circle-outline$$'}
   win_fn:
   - F1
   - F2
@@ -688,7 +688,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   MAC JP Num:
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_kagi'
+  - '&open_kagi'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -701,13 +701,10 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_jp_paren'
+  - '&open_jp_paren'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_jp_quote'
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&open_jp_quote'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -716,7 +713,10 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_nijukagi'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&open_nijukagi'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -737,7 +737,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   WIN JP Num:
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_kagi'
+  - '&open_kagi'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -750,13 +750,10 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_jp_paren'
+  - '&open_jp_paren'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&pair_jp_quote'
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&open_jp_quote'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -765,7 +762,10 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&win_nijukagi'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&win_open_nijukagi'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -833,6 +833,104 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
+  Win Browse:
+  - {t: win, h: toggle}
+  - {t: 'Sft+,', s: Sft+<}
+  - Sft+.
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: Ctl+Sft+7, s: Ctl+Sft+&}
+  - {t: Ctl+Sft+8, s: Ctl+Sft+*}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - Ctl+PG UP
+  - Ctl+PG DN
+  - {t: '$$mdi:transfer$$', type: trans}
+  - Ctl+W
+  - {t: Ctl+Sft+9, s: Ctl+Sft+(}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - Ctl+Sft+A
+  - {t: '$$mdi:transfer$$', type: trans}
+  - MUTE
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - $$mdi:apple-keyboard-control$$
+  - $$mdi:keyboard-space$$
+  - $$mdi:backspace-reverse-outline$$
+  - {t: '$$mdi:backspace$$', type: backspace}
+  - {t: '$$mdi:keyboard-return$$', type: enter}
+  - {t: win, h: toggle}
+  Win Media:
+  - {t: win, h: toggle}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - B
+  - V
+  - Sft+V
+  - Sft+P
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - P
+  - N
+  - E
+  - F
+  - T
+  - Alt+$$mdi:arrow-left-bold$$
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - Alt+$$mdi:arrow-right-bold$$
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '=', s: +}
+  - {t: '[', s: '{'}
+  - {t: ']', s: '}'}
+  - $$mdi:keyboard-space$$
+  - Sft+N
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - $$mdi:keyboard-space$$
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - $$mdi:volume-high$$
+  - $$mdi:volume-low$$
+  - MUTE
 combos:
 - p: [46, 47]
   k: '&win_run_launcher'
@@ -873,6 +971,12 @@ combos:
 - p: [30, 15]
   k: {t: Media, h: toggle}
   l: [mac]
+- p: [29, 14]
+  k: {t: Win Browse, h: toggle}
+  l: [win]
+- p: [30, 15]
+  k: {t: Win Media, h: toggle}
+  l: [win]
 - p: [40, 26, 11]
   k: {t: settings, h: toggle}
   l: [mac, Naginata, win, win_nag]
