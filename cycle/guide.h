@@ -82,71 +82,86 @@ static void guide(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
         draw_list(p,src,dst,stride,rows);
         return;
     }
-    bool num=flags & INPUT_NUM, shift=flags & INPUT_SHIFT;
-    const char *keys=right ? "YUIOP'HJKL;-NM,.=/" : "OQWERTCASDFGSZXCVB";
     lv_draw_label_dsc_t key,action;
     init_label_dsc(&key,LVGL_BACKGROUND,&lv_font_unscii_8,LV_TEXT_ALIGN_CENTER);
     init_label_dsc(&action,LVGL_FOREGROUND,&lv_font_unscii_8,LV_TEXT_ALIGN_CENTER);
     lv_draw_rect_dsc_t ink;
     init_rect_dsc(&ink,LVGL_FOREGROUND);
-    // The right display reserves 20px for its layer badge below the hint.
-    int height=num ? 112 : stride-24, pitch=num ? 29 : 54, count=num ? 3 : 2;
     for (int i=0;i<stride*68;i++) dst[i]=LVGL_BACKGROUND;
-    for (int r=0;r<count;r++) {
+
+    if (layer==3 || layer==11) {
+        // Each physical row becomes a column of six key / function pairs.
+        action.letter_space=-1;
+        for (int row=0;row<6;row++) {
+            lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
+            for (int col=0;col<2;col++) {
+                int i=6*col+row, x=34*col;
+                char name[]={"OQWERTCASDFG"[i],0}, function[4];
+                snprintk(function,sizeof(function),"F%d",i+1);
+                lv_canvas_draw_rect(p,x+1,3,11,12,&ink);
+                lv_canvas_draw_text(p,x+1,5,11,&key,name);
+                lv_canvas_draw_text(p,x+12,5,22,&action,function);
+            }
+            blit_rows(dst,stride,2+row*18,src,18);
+        }
         lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
-        lv_canvas_draw_rect(p,1,0,66,11,&ink);
-        for (int c=0;c<6;c++) {
-            int x=1+11*c, index=6*r+c;
-            char name[]={keys[index],0};
-            lv_canvas_draw_text(p,x,1,10,&key,name);
-            if (c<5) lv_canvas_draw_rect(p,x+10,11,1,pitch-11,&ink);
-            if (!num) {
-                char number[3];
-                snprintk(number,sizeof(number),"%d",index+1);
-                lv_canvas_draw_text(p,x,18,10,&action,"F");
-                int start=x+(index<9 ? 3 : 1);
-                for (int j=0;number[j];j++)
-                    for (int y=0;y<7;y++) for (int col=0;col<3;col++)
-                        if (guide_dot(number[j],col,y))
-                            src[(29+2*y)*68+start+4*j+col]=src[(30+2*y)*68+start+4*j+col]=LVGL_FOREGROUND;
-            } else if (!right && !index) {
-                // Escape: diagonal arrow pointing out of the cell.
-                lv_canvas_draw_rect(p,x+1,15,7,1,&ink);
-                lv_canvas_draw_rect(p,x+1,15,1,7,&ink);
-                for (int j=1;j<8;j++) src[(15+j)*68+x+1+j]=LVGL_FOREGROUND;
-            } else if (right && index==16) {
+        lv_canvas_draw_rect(p,1,0,66,1,&ink);
+        action.letter_space=-1;
+        lv_canvas_draw_text(p,0,8,68,&action,"Push Menu");
+        blit_rows(dst,stride,112,src,24);
+        return;
+    }
+
+    bool shift=flags & INPUT_SHIFT;
+    // Leave room for the right layer badge or left dial hint.
+    int pitch=right ? 37 : 29;
+    for (int r=0;r<3;r++) {
+        lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
+        for (int c=0;c<5;c++) {
+            int x=2+13*c, y=11+(pitch-11-8)/2;
+            char value[]={num_row(right,shift,r)[c],0};
+            if (c<4) lv_canvas_draw_rect(p,x+12,11,1,pitch-11,&ink);
+            char name[]={num_key(right,r,c),0};
+            lv_canvas_draw_rect(p,x,0,12,11,&ink);
+            lv_canvas_draw_text(p,x,1,12,&key,name);
+            if (value[0]==' ') continue;
+            if (right && !shift && r==2 && c==4) {
                 static const uint16_t backspace[]={63,65,149,265,149,65,63};
-                for (int y=0;y<7;y++) for (int j=0;j<9;j++)
-                    if (backspace[y]&BIT(8-j)) src[(16+y)*68+x+j]=LVGL_FOREGROUND;
-            } else if (!right && (flags & INPUT_NAG) && (index==1 || index==13)) {
-                for (int k=0;k<=(index==13);k++) {
-                    lv_canvas_draw_rect(p,x+1+2*k,15+2*k,8-2*k,1,&ink);
-                    lv_canvas_draw_rect(p,x+1+2*k,15+2*k,1,8-2*k,&ink);
+                for (int i=0;i<7;i++) for (int j=0;j<9;j++)
+                    if (backspace[i]&BIT(8-j)) src[(y+i)*68+x+1+j]=LVGL_FOREGROUND;
+            } else if (!right && (flags & INPUT_NAG) && c==0 && r!=1) {
+                for (int k=0;k<=(r==2);k++) {
+                    lv_canvas_draw_rect(p,x+2+2*k,y+2*k,8-2*k,1,&ink);
+                    lv_canvas_draw_rect(p,x+2+2*k,y+2*k,1,8-2*k,&ink);
                 }
             } else {
-                char value[]={num_row(right,shift,r)[c],0};
-                lv_canvas_draw_text(p,x,15,10,&action,value);
+                lv_canvas_draw_text(p,x,y,12,&action,value);
             }
         }
         blit_rows(dst,stride,r*pitch,src,pitch);
     }
     lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
-    int rest=height-count*pitch;
     lv_canvas_draw_rect(p,1,0,66,1,&ink);
-    if (num) {
-        const char *thumb=right ? num_row(true,shift,3) : " S ";
+    action.letter_space=-1;
+    if (right) {
+        const char *thumb=num_row(true,shift,3);
         for (int i=0;i<3;i++) {
             char value[]={thumb[i],0};
-            action.letter_space=-1;
-            const char *text=right && !i ? "Ent" : !right && i==1 ? "Sft" : value;
-            lv_canvas_draw_text(p,1+22*i,7,22,&action,text);
-            if (i<2) lv_canvas_draw_rect(p,22+22*i,0,1,rest,&ink);
+            lv_canvas_draw_text(p,1+22*i,10,22,&action,i ? value : "Ent");
+            if (i<2) lv_canvas_draw_rect(p,22+22*i,0,1,28,&ink);
         }
+        blit_rows(dst,stride,3*pitch,src,29);
+    } else {
+        // Three thumb positions. Invert the middle key while Shift is held.
+        static const uint16_t arrow[13]={64,224,496,952,1820,3598,7967,7967,792,792,792,1016,1016};
+        lv_canvas_draw_rect(p,22,1,1,24,&ink);
+        lv_canvas_draw_rect(p,44,1,1,24,&ink);
+        if (shift) lv_canvas_draw_rect(p,23,1,21,24,&ink);
+        for (int y=0;y<13;y++) for (int x=0;x<13;x++)
+            if (arrow[y]&BIT(12-x))
+                src[(6+y)*68+27+x]=shift ? (LVGL_BACKGROUND) : (LVGL_FOREGROUND);
+        lv_canvas_draw_rect(p,1,25,66,1,&ink);
+        lv_canvas_draw_text(p,0,32,68,&action,(flags & INPUT_WIN) ? "Push C0" : "Push G0");
+        blit_rows(dst,stride,3*pitch,src,49);
     }
-    lv_canvas_draw_rect(p,1,rest,66,1,&ink);
-    action.letter_space=-1;
-    const char *aux=!num ? "Push Menu" : right ? (shift ? "SHIFT" : "C+Dir CP") :
-                    (flags & INPUT_WIN) ? "Push C0" : "Push G0";
-    lv_canvas_draw_text(p,0,rest+7,68,&action,aux);
-    blit_rows(dst,stride,count*pitch,src,rest+24);
 }

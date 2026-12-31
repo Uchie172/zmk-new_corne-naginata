@@ -74,7 +74,7 @@ static const struct guide_row mac_nav_left[] = {
 };
 static const struct guide_row mac_fn_right[] = {
     {'N',"Shot Screen"}, {'M',"Shot Area"}, {' ',"Excel:"},
-    {'J',"Cmd+1"}, {'K',"Ctrl+U"}, {'L',"F4"}, {' ',"- Shift Cmd"}, {0}
+    {'J',"Cmd+1"}, {'K',"Ctrl+U"}, {'L',"F4"}, {0}
 };
 static const struct guide_row win_nav_right[] = {
     {'U',"Desktop"}, {'I',"Task View"}, {'J',"< Desktop"}, {'K',"Desktop >"},

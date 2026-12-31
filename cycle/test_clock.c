@@ -27,6 +27,10 @@ int main(void) {
     struct sadie_time midnight = rolled_time(clock,1000);
     date_read(midnight,1000,buf);
     assert(!strcmp(buf,"12/30 WED") && midnight.seconds==0);
+    base_date_read(clock,1000,buf);
+    assert(!strcmp(buf,"12/30") && !strcmp(buf+6,"Wed"));
+    base_date_read(clock,1000+5LL*86400000,buf);
+    assert(!strcmp(buf,"01/04") && !strcmp(buf+6,"Mon"));
     uint8_t date[] = {2,23,59,59,24,2,28};
     assert(set_time_packet(&clock,date,7,0));
     date_read(clock,1000,buf);

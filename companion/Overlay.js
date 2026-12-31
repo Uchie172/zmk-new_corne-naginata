@@ -18,12 +18,14 @@ function live(packet){
  const opt=!!(flags&16)
  mode=opt?3:({0:0,1:1,2:2,3:4,4:5,5:6,6:7,7:8,13:0,14:2})[layer]??0
  shift=!!(flags&8)
- const map={}, hints=[], stock=reference[layer]||[], known=mapping(shift)
+ const legacy=reference['legacy'+layer]
+ const oldNum=legacy && bindings[1]===legacy[1]
+ const map={}, hints=[], stock=oldNum?legacy:reference[layer]||[], known=mapping(shift)
+ if(oldNum)Object.assign(known,legacyNum(shift))
  const info=mode===6?browse:mode===7?media:null
- if(mode===0)Object.assign(known,{'-':';',';':'−','/':'=','=':'/',Del:'⌫'})
+ if(mode===0)known.Del='⌫'
  if(mode===1)Object.assign(known,{'"':'／','-':'ー',';':'!', '=':'れ','/':'?'})
- if(layer===14)Object.assign(known,{Q:'「',A:'（',Z:'『',F:'”'})
- if(mode===5)Object.assign(known,{U:'デスク',I:'Mission',O:'Exposé'})
+ if(layer===14&&(!shift||oldNum))Object.assign(known,{Q:'「',A:'（',Z:'『',F:'”'})
  for(const [i,pos] of positions.entries()){
     const id=bindings[pos],key=caps[i]
     if(id===reference.none||id===reference.trans)continue
@@ -60,10 +62,12 @@ function live(packet){
    const pair=({1:['上下移動','クイックルック'],2:browser,7:browser,3:['音量','再生・停止'],4:['ブラシ径','取り消す'],5:['タブ切替','コマンドパレット'],6:['拡大・縮小','等倍']})[packet.smart]||['音量','ミュート']
    turn='AUTO · '+pair[0];click=pair[1]
  }
- const stick=[6,19,20,21,35].map((p,i)=>{const v=hid(bindings[p]);return v?['↑','←','●','→','↓'][i]+v:''}).filter(Boolean).join('  ')
+ const actions=[6,19,20,21,35].map(p=>hid(bindings[p]))
+ const stick=actions.join('')==='↑←↵→↓'?'スティック　上下左右で移動・押すとEnter':
+   actions.map((v,i)=>v?['上','左','押す','右','下'][i]+'：'+v:'').filter(Boolean).join('　')
  $('foot').innerHTML=svg('M3 12a9 9 0 1 1 9 9M3 6v6h6M12 8v4l3 2')+'<span>回転</span>'+turn+'　'+svg('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 12h6M12 9v6')+'<span>押下</span>'+(bindings[34]!==stock[34]&&bindings[34]!==reference.peek[layer]?hid(bindings[34])||'—':click||'—')+'<strong class="push" id="detail"></strong>'
  const exit=caps[positions.findIndex(p=>bindings[p]===stock[0])]
- $('detail').textContent=info?(exit?exit+'  終了':''):stick
+ $('detail').textContent=info?(exit?exit+'  終了':''):mode===2?'':stick
 }
 
 function showStrip(small){

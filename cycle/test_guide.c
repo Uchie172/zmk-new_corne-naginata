@@ -38,8 +38,8 @@ int main(void) {
     for (unsigned i=0;i<strlen(order);i++) assert(mac_nav_left[i].key==order[i]);
     assert(!mac_nav_left[strlen(order)].key);
     assert(!strcmp(mac_fn_right[2].action,"Excel:"));
-    for (int i=0;i<7;i++) assert(mac_fn_right[i].key=="NM JKL "[i]);
-    assert(!mac_fn_right[7].key);
+    for (int i=0;i<6;i++) assert(mac_fn_right[i].key=="NM JKL"[i]);
+    assert(!mac_fn_right[6].key);
     assert(!guide_list(3,false) && !guide_list(11,false));
     assert(!guide_list(2,true) && !guide_list(2,false));
     assert(!strcmp(mac_nav_right[2].action,"Mission Control"));

@@ -303,7 +303,9 @@ static void render(struct k_work *work) {
     logo_layout(compact);
     draw_dial_badge();
     bool preview=current.action==TILE && atomic_get((current.flags & INPUT_WIN) ? &win_tile : &mac_tile);
-    if (draw_overlay(m.page==CLOSED && !preview && ((current.flags & INPUT_OPTION) || guide_list(current.layer,false) || has_guide(current.layer)),current)) return;
+    bool show_guide = (current.flags & INPUT_OPTION) || guide_list(current.layer,false) ||
+                      has_guide(current.layer);
+    if (draw_overlay(m.page==CLOSED && !preview && show_guide,current)) return;
     lv_canvas_fill_bg(panel, LVGL_BACKGROUND, LV_OPA_COVER);
     if (m.page == CLOSED) {
         draw_profiles(compact);

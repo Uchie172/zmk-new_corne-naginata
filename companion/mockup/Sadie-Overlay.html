@@ -29,6 +29,7 @@ h1{font-size:23px;letter-spacing:-.5px;margin:0 0 2px;font-weight:600}
 .key{position:relative;display:flex;align-items:center;justify-content:center;background:#ffffff08;color:#89929f;border:1px solid #ffffff1a;border-radius:1.95cqw;font-size:3.8cqw;font-weight:500;transform:translateY(var(--y)) rotate(var(--r,0deg));padding:0;flex-direction:column;gap:3px}
 .key.live{color:#f7f9ff;background:linear-gradient(#ffffff20,#ffffff13);border-color:#ffffff33;box-shadow:0 2px 0 #0b132190}
 .key.live i{color:var(--a);font-size:2.45cqw;font-style:normal;font-weight:550;white-space:nowrap}
+.key.live i.long{white-space:pre-line;font-size:2.18cqw;line-height:1.08;text-align:center}
 .key.hot,.key:hover,.key:focus-visible{background:var(--a);color:#0c1921;box-shadow:0 0 20px color-mix(in srgb,var(--a) 28%,transparent)}
 .key.hot i,.key:hover i{color:#0c1921}
 .hardware{grid-row:1/5;display:flex;flex-direction:column;gap:4%;align-items:center;padding:4px 4px 0}
@@ -88,15 +89,23 @@ const browse={A:'前のタブ',S:'次のタブ',F:'タブを閉じる',V:'タブ
 const media={A:'前の動画',S:'次の動画',E:'音声切替',R:'字幕トラック',T:'字幕オン／オフ',D:'小窓再生（PiP）',F:'全画面',G:'オプション',C:'等速',V:'減速',B:'加速','␣':'再生・停止'}
 let mode=6,policy=1,shift=false,held=false,timer,release,selected=''
 const abc='QWERTASDFGZXCVBYUIOPHJKL;NM,./'
+function legacyNum(sh){
+ const map={},fill=(keys,values)=>keys.forEach((k,i)=>{if(values[i])map[k]=values[i]})
+ fill(left,sh?['Esc','{','}',':','"','~','','(',')',':','"','&','','{','}','|','','~','','⇧']:['Esc','[',']',';',"'","~","","(",")",":",'"','&','','{','}','|','\\','`','','⇧']);fill(right,sh?['','&','*','(','*','','','$','%','^','+','','','!','@','#','⌫','','↵']:['/','7','8','9','*','%','−','4','5','6','+','\\','=','1','2','3','⌫','$','↵','0','.']);
+ return map
+}
 function mapping(sh){
  let map={},fill=(keys,a)=>[...keys].forEach((k,i)=>{if(a[i]&&a[i]!=' ')map[k]=a[i]})
  switch(mode){
  case 0:fill(left.concat(right),left.concat(right));Object.assign(map,{'␣':'空白','Num':'削除','Fn':'改行','Win':'薙刀式','Del':'⌫'});break
  case 1:fill(abc,' きてし←ろけとかっほひはこそ→⌫るすへくあいうーたなんられ');map['␣']='シフト';break
- case 2:fill(left,sh?['Esc','{','}',':','"','~','','(',')',':','"','&','','{','}','|','','~','','⇧']:['Esc','[',']',';',"'","~","","(",")",":",'"','&','','{','}','|','\\','`','','⇧']);fill(right,sh?['','&','*','(','*','','','$','%','^','+','','','!','@','#','⌫','','↵']:['/','7','8','9','*','%','−','4','5','6','+','\\','=','1','2','3','⌫','$','↵','0','.']);break
+ case 2:
+   Object.assign(map,legacyNum(sh))
+   for(const k of sh?[...left.slice(0,18),'P','-','/']:['⌥','"',';','='])delete map[k]
+   break
  case 3:fill(abc,sh?'Œ„´‰ˇÅÍÎÏ˝¸˛Ç◊ıÁ¨ˆØ∏ÓÔÒÚ˜Â¯˘¿':'œ∑´®†åß∂ƒ©Ω≈ç√∫¥¨ˆøπ˙∆˚¬…˜µ≤≥÷');break
- case 4:fill(left.slice(0,12),Array.from({length:12},(_,i)=>'F'+(i+1)));Object.assign(map,{J:'⌘1',K:'⌃U',L:'F4',N:'全画面',M:'範囲','Fn':'⇧',Win:'⌘'});break
- case 5:fill('ESDFAGZBRV',['↑','←','↓','→','行頭','行末','前の語','次の語','PgUp','PgDn']);fill('YUIOHJKNM',['全画面','デスク','Mission','Exposé','Stage','← Space','Space →','通知','切替']);break
+ case 4:fill(left.slice(0,12),Array.from({length:12},(_,i)=>'F'+(i+1)));Object.assign(map,{J:'⌘1',K:'⌃U',L:'F4',N:'全画面スクショ',M:'範囲スクショ'});break
+ case 5:fill('ESDFAGZBRV',['↑','←','↓','→','行頭','行末','前の語','次の語','PgUp','PgDn']);fill('YUIOHJKNM',['Full Screen','Desktop','Mission Control','Exposé','Stage Manager','← Space','Space →','通知','切替']);break
  case 6:fill('ASFVRTG␣QW',['前タブ','次タブ','閉じる','一覧','読む','翻訳','保存','空白','遅く','速く']);map['⌥']='終了';break
  case 7:fill('ASERTDFGCVB␣',['前へ','次へ','音声','字幕','字幕切替','PiP','全画面','設定','等速','減速','加速','再生']);map['⌥']='終了';break
  case 8:fill('QWERTASDFG',Array.from({length:10},(_,i)=>(i<5?'接続':'切断')+(i%5+1)));fill('Z⌘␣⌥',['BT消去','前のBT','次のBT','Mac BT']);fill('YUIHJKLNM,.',['点灯','次効果','前効果','色相＋','彩度＋','輝度＋','速度＋','色相−','彩度−','輝度−','速度−']);Object.assign(map,{Del:'Mac USB',Fn:'Mac BT',Win:'Win USB'});break
@@ -112,7 +121,12 @@ function board(rightSide,map){
  let y=r==3?[0,10,31][rightSide?2-col:col]:[9,9,-3,-10,-3,3][rightSide?5-col:col]
  let b=document.createElement('button');b.className='key'+(map[k]?' live':'');b.style.cssText='grid-area:'+(r+1)+'/'+x+';--y:'+y+'%;--r:'+(r==3?(rightSide?-1:1)*[0,11,24][rightSide?2-col:col]:0)+'deg';b.dataset.k=k
  let a=map[k];b.append(mode==2||mode==3||mode==1?a||'':k)
- if(mode==2||mode==3||mode==1||a&&a!=k){let small=document.createElement('i');small.textContent=[1,2,3].includes(mode)?k:a;b.append(small)}
+ if(mode==2||mode==3||mode==1||a&&a!=k){let small=document.createElement('i');small.textContent=[1,2,3].includes(mode)?k:a
+ if(mode===4&&a.endsWith('スクショ')||mode===5&&a.length>9){
+   small.className='long'
+   small.textContent=a.replace('スクショ','\nスクショ').replace(' ','\n')
+ }
+ b.append(small)}
  el.append(b)
  });return el
 }

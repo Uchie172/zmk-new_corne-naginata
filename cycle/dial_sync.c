@@ -160,7 +160,7 @@ static void draw(struct k_work *work) {
         stride=160;
     } else {
         lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
-        draw_date(panel,sample,now,10);
+        draw_base_clock(panel,sample,now);
         blit_rows(buf,stride,0,pixels,68);
         draw_status(panel,pixels,flags,keys,input);
         blit_rows(buf,stride,68,pixels,52);

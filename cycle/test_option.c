@@ -34,12 +34,12 @@ int main(void) {
                     int x=4+13*c, i=5*r+c, ink=0;
                     for (int j=0; j<11; j++)
                         for (int k=0; k<9; k++) {
-                            int y=16+2*j;
-                            assert(canvas.pixels[y][x+k] == canvas.pixels[y+1][x+k]);
+                            int y=23+j;
+                            assert(canvas.pixels[y][x+k] == !!(option_glyphs[shift][side][i][j] & (256 >> k)));
                             ink += canvas.pixels[y][x+k];
                         }
                     assert(ink>0);
-                    assert(canvas.pixels[41][x+2] == (!shift && (side ? i==1 || i==2 || i==10 : i==2)));
+                    assert(canvas.pixels[36][x+2] == (!shift && (side ? i==1 || i==2 || i==10 : i==2)));
                 }
                 for (int y=46; y<68; y++)
                     for (int x=0; x<68; x++) assert(!canvas.pixels[y][x]);

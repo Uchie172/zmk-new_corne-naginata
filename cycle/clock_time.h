@@ -66,6 +66,15 @@ static inline void date_read(struct sadie_time t, int64_t now, char out[10]) {
     for (int i = 0; i < 4; i++) out[6+i] = names[day][i];
 }
 
+// Keep the compact music date unchanged. BASE uses two separate strings.
+static inline void base_date_read(struct sadie_time t, int64_t now, char out[10]) {
+    date_read(t,now,out);
+    if (!out[0]) return;
+    out[5]=0;
+    out[7]+='a'-'A';
+    out[8]+='a'-'A';
+}
+
 static inline void clock_read(struct sadie_time clock, int64_t now, char out[6]) {
     unsigned minutes = (clock.seconds + (now-clock.synced)/1000) / 60 % 1440;
     unsigned h = minutes/60, m = minutes%60;

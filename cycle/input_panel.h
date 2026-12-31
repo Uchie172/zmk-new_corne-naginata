@@ -63,6 +63,32 @@ static void draw_status(lv_obj_t *p,lv_color_t *src,int flags,unsigned mods,unsi
         if (lock_pixel(2,x,y)) src[(y+17)*68+x+26]=LVGL_FOREGROUND;
 }
 
+static void draw_base_clock(lv_obj_t *p, struct sadie_time t, int64_t now) {
+    char date[10]={0}, time[6]="--:--";
+    lv_draw_label_dsc_t label;
+    init_label_dsc(&label,LVGL_FOREGROUND,&lv_font_montserrat_14,LV_TEXT_ALIGN_CENTER);
+    if (t.valid) {
+        base_date_read(t,now,date);
+        clock_read(t,now,time);
+    }
+    // Center the three line boxes in 68 px, with equal space between them.
+    const int gap=5;
+    int height=lv_font_montserrat_14.line_height+lv_font_montserrat_12.line_height+
+               lv_font_montserrat_16.line_height+2*gap;
+    int y=(68-height)/2;
+    if (date[0]) {
+        lv_canvas_draw_text(p,0,y,68,&label,date);
+        y+=label.font->line_height+gap;
+        label.font=&lv_font_montserrat_12;
+        lv_canvas_draw_text(p,0,y,68,&label,date+6);
+        y+=label.font->line_height+gap;
+    } else {
+        y=(68-lv_font_montserrat_16.line_height)/2;
+    }
+    label.font=&lv_font_montserrat_16;
+    lv_canvas_draw_text(p,0,y,68,&label,time);
+}
+
 static void draw_date(lv_obj_t *p,struct sadie_time t,int64_t now,int y) {
     char date[10], time[6]="--:--";
     lv_draw_label_dsc_t label;

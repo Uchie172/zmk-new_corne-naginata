@@ -625,29 +625,38 @@
             keep-mods = <(MOD_LSFT | MOD_RSFT)>;
         };
 
-        num_slash: num_slash {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp DOLLAR>, <&none>;
-            mods = <(MOD_LSFT | MOD_RSFT)>;
-            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
+        // NUM symbols and operators only work without either Shift key.
+#define NUM_PLAIN(NAME, ACTION) \
+        NAME: NAME { \
+            compatible = "zmk,behavior-mod-morph"; \
+            #binding-cells = <0>; \
+            bindings = <ACTION>, <&none>; \
+            mods = <(MOD_LSFT | MOD_RSFT)>; \
+            keep-mods = <(MOD_LSFT | MOD_RSFT)>; \
         };
-
-        num_minus: num_minus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp BACKSLASH>, <&none>;
-            mods = <(MOD_LSFT | MOD_RSFT)>;
-            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
-        };
-
-        num_quote: num_quote {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp PERCENT>, <&none>;
-            mods = <(MOD_LSFT | MOD_RSFT)>;
-            keep-mods = <(MOD_LSFT | MOD_RSFT)>;
-        };
+        NUM_PLAIN(num_plain_1, &kp LBKT)
+        NUM_PLAIN(num_plain_2, &kp RIGHT_BRACKET)
+        NUM_PLAIN(num_plain_3, &kp SEMI)
+        NUM_PLAIN(num_plain_4, &kp SINGLE_QUOTE)
+        NUM_PLAIN(num_plain_5, &kp TILDE)
+        NUM_PLAIN(num_plain_11, &kp KP_MULTIPLY)
+        NUM_PLAIN(num_plain_14, &kp LPAR)
+        NUM_PLAIN(num_plain_15, &kp RPAR)
+        NUM_PLAIN(num_plain_16, &kp LS(SEMI))
+        NUM_PLAIN(num_plain_17, &kp DOUBLE_QUOTES)
+        NUM_PLAIN(num_plain_18, &kp AMPERSAND)
+        NUM_PLAIN(num_plain_26, &kp KP_PLUS)
+        NUM_PLAIN(num_plain_29, &kp LBRC)
+        NUM_PLAIN(num_plain_30, &kp RIGHT_BRACE)
+        NUM_PLAIN(num_plain_31, &kp PIPE)
+        NUM_PLAIN(num_plain_33, &kp GRAVE)
+        NUM_PLAIN(num_plain_40, &kp BACKSPACE)
+        NUM_PLAIN(num_open_kagi, &open_kagi)
+        NUM_PLAIN(num_open_jp_paren, &open_jp_paren)
+        NUM_PLAIN(num_open_jp_quote, &open_jp_quote)
+        NUM_PLAIN(num_open_nijukagi, &open_nijukagi)
+        NUM_PLAIN(num_win_open_nijukagi, &win_open_nijukagi)
+#undef NUM_PLAIN
 
         num_y: num_y {
             compatible = "zmk,behavior-mod-morph";
@@ -1188,14 +1197,14 @@
         //
         // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
         // Q・A・Z・Fは単体入力。右手の数字は左親指のShift（43）で記号に切り替える。
-        // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
+        // 右下（40）はShiftなしでBackspace。右親指は左からEnter、0、ピリオド。
 
         numbers {
             bindings = <
-&kp ESCAPE  &kp LBKT       &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &num_y         &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &num_quote
-&none       &kp LPAR       &kp RPAR           &kp LS(SEMI)  &kp DOUBLE_QUOTES       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &num_h         &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &num_minus
-&none       &kp LBRC       &kp RIGHT_BRACE    &kp PIPE      &num_v            &kp GRAVE      &kp LG(N0)                &kp LC(DOWN_ARROW)                 &num_n         &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &num_slash
-                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &num_zero  &num_dot
+&none  &num_plain_1  &num_plain_2  &num_plain_3  &num_plain_4  &num_plain_5  &none  &num_y  &kp N7  &kp N8  &kp N9  &num_plain_11  &none
+                &none  &num_plain_14  &num_plain_15  &num_plain_16  &num_plain_17  &num_plain_18  &none  &none  &none  &num_h  &kp N4  &kp N5  &kp N6  &num_plain_26  &none
+                &none  &num_plain_29  &num_plain_30  &num_plain_31  &num_v  &num_plain_33  &kp LG(N0)  &none  &num_n  &kp N1  &kp N2  &kp N3  &num_plain_40  &none
+                &none  &kp LSHFT  &none  &kp ENTER  &num_zero  &num_dot
             >;
             label = "Numbers";
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -1211,7 +1220,7 @@
 &kp F1  &kp F2  &kp F3  &kp F4   &kp F5   &kp F6                   &none         &none                 &none                 &none           &none   &none  &none
 &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12           &none  &none  &none  &none                 &kp LG(N1)            &kp LC(U)       &kp F4  &none  &none
 &none   &none   &none   &none    &none    &none    &dial 4           &none         &kp LS(LG(NUMBER_1))  &kp LS(LG(NUMBER_2))  &none           &none   &none  &none
-                        &none    &none    &none                                  &none                 &kp LEFT_SHIFT        &kp LGUI
+                        &none    &none    &none                                  &none                 &none                 &none
             >;
             sensor-bindings = <&fn_dial>;
             label = "Fn";
@@ -1320,14 +1329,14 @@
         //
         // SADIE M6E のシルク印刷に合わせた数字・記号配列（US）。
         // Q・A・Z・Fは単体入力。右手の数字は左親指のShift（43）で記号に切り替える。
-        // 右下（40）はBackspace。右親指は左からEnter、0、ピリオド。
+        // 右下（40）はShiftなしでBackspace。右親指は左からEnter、0、ピリオド。
 
         win_num {
             bindings = <
-&kp ESCAPE  &kp LBKT       &kp RIGHT_BRACKET  &kp SEMI      &kp SINGLE_QUOTE  &kp TILDE                                &kp LC(UP_ARROW)                   &num_y         &kp N7  &kp N8   &kp N9  &kp KP_MULTIPLY  &num_quote
-&none       &kp LPAR       &kp RPAR           &kp LS(SEMI)  &kp DOUBLE_QUOTES       &kp AMPERSAND              &kp LC(LEFT)  &kp LC(P)           &kp LC(RIGHT)  &num_h         &kp N4  &kp N5   &kp N6  &kp KP_PLUS      &num_minus
-&none       &kp LBRC       &kp RIGHT_BRACE    &kp PIPE      &num_v            &kp GRAVE      &kp LC(N0)                &kp LC(DOWN_ARROW)                 &num_n         &kp N1  &kp N2   &kp N3  &kp BACKSPACE    &num_slash
-                                              &none         &kp LSHFT         &none                                                                       &kp ENTER      &num_zero  &num_dot
+&none  &num_plain_1  &num_plain_2  &num_plain_3  &num_plain_4  &num_plain_5  &none  &num_y  &kp N7  &kp N8  &kp N9  &num_plain_11  &none
+                &none  &num_plain_14  &num_plain_15  &num_plain_16  &num_plain_17  &num_plain_18  &none  &none  &none  &num_h  &kp N4  &kp N5  &kp N6  &num_plain_26  &none
+                &none  &num_plain_29  &num_plain_30  &num_plain_31  &num_v  &num_plain_33  &kp LC(N0)  &none  &num_n  &kp N1  &kp N2  &kp N3  &num_plain_40  &none
+                &none  &kp LSHFT  &none  &kp ENTER  &num_zero  &num_dot
             >;
             label = "win_num";
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;
@@ -1392,9 +1401,9 @@
         mac_jp_num {
             display-name = "MAC JP Num";
             bindings = <
-                &trans  &open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &open_jp_paren  &trans  &trans  &open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &num_open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
+                &trans  &num_open_jp_paren  &trans  &trans  &num_open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
+                &trans  &num_open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LG(PLUS) LG(MINUS)>;
@@ -1408,9 +1417,9 @@
         win_jp_num {
             display-name = "WIN JP Num";
             bindings = <
-                &trans  &open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &open_jp_paren  &trans  &trans  &open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &win_open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &num_open_kagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
+                &trans  &num_open_jp_paren  &trans  &trans  &num_open_jp_quote  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
+                &trans  &num_win_open_nijukagi  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &none
                 &trans  &trans  &trans  &trans  &trans  &trans
             >;
             sensor-bindings = <&inc_dec_kp LC(PLUS) LC(MINUS)>;

@@ -8,6 +8,10 @@
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #include <zephyr/bluetooth/conn.h>
 #include <zmk/split/central.h>
+#include <zmk/keymap.h>
+#include <zmk/events/layer_state_changed.h>
+#else
+#include <zmk/split/bluetooth/peripheral.h>
 #endif
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -23,18 +27,47 @@ int __real_zmk_rgb_underglow_off(void);
 #endif
 
 #include "rgb_timeout.h"
-struct rgb_remaining { uint32_t ms; };
+struct rgb_remaining { uint32_t ms, view_ms; };
 ZMK_EVENT_DECLARE(rgb_remaining);
 ZMK_EVENT_IMPL(rgb_remaining);
-ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL(rgb_remaining, rg2, );
+ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL(rgb_remaining, rg3, );
 
-static atomic_t deadline;
+static atomic_t deadline, view_deadline;
+#include <zmk/display.h>
+#include <lvgl.h>
+
+// nice!view has no DISP enable pin. Cover both the screen and top canvas.
+static void view_update(struct k_work *work) {
+    static bool blank;
+    if (!zmk_display_is_initialized()) return;
+    bool expired = (int32_t)((uint32_t)atomic_get(&view_deadline) - k_uptime_get_32()) <= 0;
+    if (blank == expired) return;
+    blank = expired;
+    lv_obj_t *cover = lv_layer_sys();
+    if (blank) lv_obj_set_style_bg_color(cover, lv_color_white(), 0);
+    lv_obj_set_style_bg_opa(cover, blank ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    lv_obj_invalidate(cover);
+}
+static K_WORK_DEFINE(view_work, view_update);
+static void view_check(struct k_work *work) {
+    if (zmk_display_is_initialized()) k_work_submit_to_queue(zmk_display_work_q(), &view_work);
+}
+static K_WORK_DELAYABLE_DEFINE(view_timer, view_check);
+static void extend_view(uint32_t ms) {
+    uint32_t now = k_uptime_get_32();
+    uint32_t old = atomic_set(&view_deadline, now + ms);
+    if ((int32_t)(old - now) <= 0) view_check(NULL);
+    k_work_reschedule(&view_timer, K_MSEC(ms));
+}
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+static void relay_time(int32_t left) {
+    int32_t view = (int32_t)((uint32_t)atomic_get(&view_deadline) - k_uptime_get_32());
+    raise_rgb_remaining((struct rgb_remaining){.ms = MAX(left,0), .view_ms = MAX(view,0)});
+}
 // A link may not yet have existed when the first key was pressed.
 static void resend(struct k_work *work) {
     int32_t left = (int32_t)((uint32_t)atomic_get(&deadline) - k_uptime_get_32());
-    if (left > 0 && left <= RGB_IDLE_MS)
-        raise_rgb_remaining((struct rgb_remaining){.ms = left});
+    relay_time(left);
 }
 static K_WORK_DELAYABLE_DEFINE(resend_work, resend);
 void rgb_resync(void) { k_work_reschedule(&resend_work, K_MSEC(200)); }
@@ -69,7 +102,7 @@ static void update(struct k_work *work) {
     int64_t now = k_uptime_get();
     struct rgb_plan plan = rgb_next(left, peer_until-now);
     if (plan.send) {
-        raise_rgb_remaining((struct rgb_remaining){.ms = left});
+        relay_time(left);
         peer_until = now + left;
     }
     delay = plan.delay;
@@ -78,18 +111,31 @@ static void update(struct k_work *work) {
 }
 
 static int user_input(const zmk_event_t *eh) {
-    extend(RGB_IDLE_MS);
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    extend_view(VIEW_IDLE_MS);
+    extend(rgb_timeout(zmk_keymap_highest_layer_active()));
+#else
+    if (!zmk_split_bt_peripheral_is_connected()) {
+        extend_view(VIEW_IDLE_MS);
+        extend(RGB_IDLE_MS);
+    }
+#endif
     return ZMK_EV_EVENT_BUBBLE;
 }
 ZMK_LISTENER(rgb_user, user_input);
 ZMK_SUBSCRIPTION(rgb_user, zmk_position_state_changed);
 ZMK_SUBSCRIPTION(rgb_user, zmk_sensor_event);
 
-#if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-ZMK_RELAY_EVENT_HANDLE(rgb_remaining, rg2, );
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+ZMK_SUBSCRIPTION(rgb_user, zmk_layer_state_changed);
+#else
+ZMK_RELAY_EVENT_HANDLE(rgb_remaining, rg3, );
 static int peer_input(const zmk_event_t *eh) {
-    uint32_t ms = as_rgb_remaining(eh)->ms;
-    if (ms && ms <= RGB_IDLE_MS) extend(ms);
+    const struct rgb_remaining *event = as_rgb_remaining(eh);
+    if (event->view_ms <= VIEW_IDLE_MS && event->ms <= VIEW_IDLE_MS) {
+        extend_view(event->view_ms);
+        extend(event->ms);
+    }
     return ZMK_EV_EVENT_BUBBLE;
 }
 ZMK_LISTENER(rgb_peer, peer_input);
@@ -101,6 +147,7 @@ static int rgb_start(void) {
     static bool started;
     if (!started) {
         started = true;
+        extend_view(VIEW_IDLE_MS);
         lights_on();
         atomic_set(&deadline, k_uptime_get_32() + RGB_IDLE_MS);
         k_work_reschedule(&light_work, K_MSEC(RGB_IDLE_MS));

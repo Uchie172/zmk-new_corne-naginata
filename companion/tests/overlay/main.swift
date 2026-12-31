@@ -23,6 +23,28 @@ DispatchQueue.main.asyncAfter(deadline:.now()+3){
  for(let layer of [0,1,2,3,4,5,6,7,13,14]){
    for(let flags of layer===13?[0,16,24]:[0,8]){
     live({layer,flags,bindings:reference[layer],profile:1,action:0,app:'Preview'})
+    const keys=[...document.querySelectorAll('.key')]
+    if(layer===0){
+      if([31,32,37,38].some(i=>keys[i].querySelector('i')))throw Error('base punctuation')
+      if(!$('detail').textContent.includes('スティック'))throw Error('stick')
+    }
+    if(layer===3||layer===4){
+      const labels=layer===3?{N:'全画面スクショ',M:'範囲スクショ'}:
+        {Y:'Full Screen',U:'Desktop',I:'Mission Control',H:'Stage Manager'}
+      for(const [k,label] of Object.entries(labels)){
+        const b=keys.find(b=>b.dataset.k===k)
+        const value=b.querySelector('i').textContent.replace(String.fromCharCode(10),layer===3?'':' ')
+        if(value!==label||b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)throw Error(k+value)
+      }
+      if(layer===3&&keys.slice(-2).some(k=>k.classList.contains('live')))throw Error('FN thumbs')
+    }
+    if(layer===2||layer===14){
+      if($('detail').textContent)throw Error('NUM footer')
+      const enabled=keys.flatMap((k,i)=>k.classList.contains('live')?[i]:[])
+      const expected=flags===8?[19,22,23,24,28,29,30,34,35,36,39]:
+        [1,2,3,4,5,7,8,9,10,11,13,14,15,16,17,19,21,22,23,24,25,27,28,29,30,31,33,34,35,36,37,39,40,41]
+      if(String(enabled)!==String(expected))throw Error('NUM '+layer+' '+flags+' '+enabled)
+    }
     if(document.querySelectorAll('.key').length!==([5,6].includes(layer)?21:42))throw Error(layer)
    }
  }

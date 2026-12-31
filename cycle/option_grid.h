@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// US layout, Universal Cmd layer. Nine bits per row, doubled vertically below each key legend.
+// US layout, Universal Cmd layer. Native 9 x 11 bitmaps centered below each key legend.
 // Rows follow QWERT / ASDFG / ZXCVB and YUIOP / HJKL; / NM,./.
 static const uint16_t option_glyphs[2][2][15][11] = {
     {
@@ -89,11 +89,10 @@ static inline void option_symbols(lv_obj_t *canvas, bool right, bool shift, int 
         for (int row=0; row<11; row++)
             for (int col=0; col<9; col++)
                 if (glyph[row] & (256 >> col))
-                    for (int dy=0; dy<2; dy++)
-                        lv_img_buf_set_px_color(img,x+2+col,16+2*row+dy,LVGL_FOREGROUND);
+                    lv_img_buf_set_px_color(img,x+2+col,23+row,LVGL_FOREGROUND);
         if (option_dead(right,shift,i))
             for (int j=3; j<10; j++)
-                lv_img_buf_set_px_color(img,x+j,41,LVGL_FOREGROUND);
+                lv_img_buf_set_px_color(img,x+j,36,LVGL_FOREGROUND);
         if (c<4)
             for (int j=12; j<46; j++)
                 lv_img_buf_set_px_color(img,x+12,j,LVGL_FOREGROUND);

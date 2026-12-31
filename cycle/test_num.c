@@ -12,18 +12,24 @@ int main(void) {
     }
     for (int shift = 0; shift <= 1; shift++) {
         for (int r = 0; r < 3; r++) {
-            assert(strlen(num_row(false, shift, r)) == 6);
-            assert(strlen(num_row(true, shift, r)) == 6);
+            assert(strlen(num_row(false, shift, r)) == 5);
+            assert(strlen(num_row(true, shift, r)) == 5);
         }
         assert(strlen(num_row(true, shift, 3)) == 3);
     }
     for (int r = 0; r < 3; r++) {
         assert(num_row(true, false, r)[0] == "/-="[r]);
-        assert(num_row(true, true, r)[5] == ' ');
-        assert(num_row(true, false, r)[5] != ' ');
+        for (int c=0;c<5;c++) {
+            assert(num_key(false,r,c)=="QWERTASDFGZXCVB"[5*r+c]);
+            assert(num_key(true,r,c)=="YUIOPHJKL;NM,.="[5*r+c]);
+            assert(num_row(false,false,r)[c]!=' ');
+            assert(num_row(true,false,r)[c]!=' ');
+        }
+        assert(num_row(true, true, r)[4] == ' ');
+        assert(!strcmp(num_row(false, true, r), "     "));
         assert(num_row(true, true, r)[0] == ' ');
     }
-    assert(num_row(false, false, 2)[4] == 92);
+    assert(num_row(false, false, 2)[3] == 92);
     assert(num_row(false, true, 2)[4] == ' ');
     assert(!strcmp(num_row(true, true, 3), "E  "));
     assert(!strcmp(num_row(true, false, 3), "E0."));
