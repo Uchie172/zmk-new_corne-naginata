@@ -127,14 +127,14 @@ final class Overlay: NSObject, WKNavigationDelegate {
     }
     func update(_ data:Bytes, app:String, smart:UInt8) {
         guard enabled, data.count==198, data[0]==1 else { return }
-        guard data[2]&1==0,[0,1,2,3,4,5,6,7,13,14].contains(data[1]) else {
+        guard data[2]&1==0,[0,1,2,3,4,5,6,7,13,14,19].contains(data[1]) else {
             reset();state.title="Macレイヤー待ち";return
         }
         state.title="接続中　·　レイヤー \(data[1])"
         let newMode=cached?[1] != data[1] || (cached?[2] ?? 0)&16 != data[2]&16
         if newMode { entered=ProcessInfo.processInfo.systemUptime }
         let opt=data[2]&16 != 0
-        let layer=opt ? 13 : Int(data[1])
+        let layer=opt || data[1]==19 ? 13 : Int(data[1])
         let labels=[0:"",1:"薙",2:"NUM",3:"FN",4:"NAV",5:"WEB",6:"AV",7:"SET",13:opt ? "OPT":"MOD",14:"NUM"]
         let colors:[Int:NSColor]=[2:.systemOrange,3:.systemPurple,4:.systemCyan,5:.systemGreen,6:.systemYellow,7:.systemRed,13:.systemBlue,14:.systemOrange]
         let pink=(layer==2 || layer==14) && data[2]&8 != 0
@@ -183,7 +183,7 @@ final class Overlay: NSObject, WKNavigationDelegate {
         let peek=data[2]&64 != 0
         compact=false
         if policy==0 && !peek {
-            if !option && [0,1,13].contains(layer) { hide();return }
+            if !option && [0,1,13,19].contains(layer) { hide();return }
             if [5,6].contains(layer) {
                 if elapsed>=2 { hide(animated:true);return }
                 compact=staged

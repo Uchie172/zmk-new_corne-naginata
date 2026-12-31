@@ -8,6 +8,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #include <zmk/usb.h>
 #endif
+enum { BOLT_X = 60 };
 static const uint8_t bolt[] = {1,3,6,6,12,31,6,6,12,8,16};
 static lv_timer_t *timer;
 static lv_obj_t *top_canvas;
@@ -21,7 +22,7 @@ static void status_tick(lv_timer_t *t) {
         for (int y = 0; y < ARRAY_SIZE(bolt); y++)
             for (int col = 0; col < 5; col++)
                 if (bolt[y] & (16 >> col))
-                    lv_img_buf_set_px_color(img, 63-y, 41+col, phase % 4 < 2 ?
+                    lv_img_buf_set_px_color(img, 63-y, BOLT_X+col, phase % 4 < 2 ?
                                             (LVGL_FOREGROUND) : (LVGL_BACKGROUND));
     }
     lv_obj_invalidate(top_canvas);
@@ -36,6 +37,7 @@ void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
     init_label_dsc(&text, LVGL_FOREGROUND, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT);
     lv_canvas_draw_text(canvas, 2, 2, 39, &text, percent);
     top_canvas = canvas;
+    const int link_x = state->charging ? 44 : 52;
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     bool connected=state->selected_endpoint.transport==ZMK_TRANSPORT_USB ?
         zmk_usb_is_hid_ready() : state->active_profile_connected;
@@ -46,10 +48,10 @@ void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
         static const uint16_t link[]={0x007c,0x00c6,0x0183,0x0303,0x0366,0x00cc,
                                       0x0198,0x0330,0x066c,0x0c0c,0x0c18,0x0630,0x03e0};
         for (int y=0;y<13;y++) for (int x=0;x<12;x++)
-            if (link[y]&BIT(11-x)) lv_img_buf_set_px_color(img,52+x,3+y,LVGL_FOREGROUND);
+            if (link[y]&BIT(11-x)) lv_img_buf_set_px_color(img,link_x+x,3+y,LVGL_FOREGROUND);
     }
 #endif
-    if (!connected) lv_canvas_draw_text(canvas,52,2,15,&text,"X");
+    if (!connected) lv_canvas_draw_text(canvas,link_x,2,15,&text,"X");
     blink = state->charging && pct < 100;
     if (!timer) timer = lv_timer_create(status_tick, 400, NULL);
     if (timer) {
@@ -62,7 +64,7 @@ void __wrap_draw_battery(lv_obj_t *canvas, const struct status_state *state) {
         for (int y = 0; y < ARRAY_SIZE(bolt); ++y) {
             for (int col = 0; col < 5; ++col) {
                 if (bolt[y] & (16 >> col)) {
-                    lv_img_buf_set_px_color(img, 41 + col, y + 4, LVGL_FOREGROUND);
+                    lv_img_buf_set_px_color(img, BOLT_X + col, y + 4, LVGL_FOREGROUND);
                 }
             }
         }

@@ -93,6 +93,7 @@
 #define LY_WIN_FN 11
 #define LY_WIN_NAV 12
 #define LY_UNIVERSAL 13
+#define LY_SHIFT_QWERTY 19
 #define LY_WIN_THUMB 16
 #define LY_MAC_JP_NUM 14
 #define LY_WIN_JP_NUM 15
@@ -779,6 +780,34 @@
         // 1回タップ：Left Shift
         // 2回タップ：Caps Lock
 
+        // Mac Quick Note. Send Q directly, bypassing the FN layer's F2.
+        quick_note: quick_note {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <35>;
+            tap-ms = <40>;
+            bindings = <&macro_press &kp GLOBE>,
+                       <&macro_tap &kp Q>,
+                       <&macro_release &kp GLOBE>;
+        };
+
+        // Keep Shift independent of Cmd/Ctrl/Alt release order.
+        shift_qwerty: shift_qwerty {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_press &mo LY_SHIFT_QWERTY &kp LSHIFT>,
+                       <&macro_pause_for_release>,
+                       <&macro_release &kp LSHIFT &mo LY_SHIFT_QWERTY>;
+        };
+
+        nag_shcap: nag_shcap {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            bindings = <&shift_qwerty>, <&kp CAPS>;
+        };
+
         shcap: shcap {
             compatible = "zmk,behavior-tap-dance";
             display-name = "Shift / Caps Lock";
@@ -1184,7 +1213,7 @@
             bindings = <
 &esc_alt 0 ESCAPE  &ng Q  &ng W  &ng E        &ng R      &ng T                                    &kp UP                &ng Y                  &ng U              &ng I      &ng O    &ng P     &fullwidth_slash
 &ng_ctrl 0 TAB       &ng A  &ng S  &ng D        &ng F      &ng G                          &kp LEFT  &kp ENTER  &kp RIGHT  &ng H                  &ng J              &ng K      &ng L    &ng SEMI  &kp EXCL
-&shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &peek_dial 6 5              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
+&nag_shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &peek_dial 6 5              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                                    &ng_cmd 0 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
             >;
             sensor-bindings = <&base_dial>;
@@ -1219,7 +1248,7 @@
             bindings = <
 &kp F1  &kp F2  &kp F3  &kp F4   &kp F5   &kp F6                   &none         &none                 &none                 &none           &none   &none  &none
 &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12           &none  &none  &none  &none                 &kp LG(N1)            &kp LC(U)       &kp F4  &none  &none
-&none   &none   &none   &none    &none    &none    &dial 4           &none         &kp LS(LG(NUMBER_1))  &kp LS(LG(NUMBER_2))  &none           &none   &none  &none
+&quick_note  &kp C_BRI_DN  &kp C_BRI_UP  &none  &kp F17  &kp F18  &dial 4           &none         &kp LS(LG(NUMBER_1))  &kp LS(LG(NUMBER_2))  &none           &none   &none  &none
                         &none    &none    &none                                  &none                 &none                 &none
             >;
             sensor-bindings = <&fn_dial>;
@@ -1315,7 +1344,7 @@
             bindings = <
                 &esc_alt 0 ESCAPE  &ng Q  &ng W  &ng E  &ng R  &ng T  &kp UP  &ng Y  &ng U  &ng I  &ng O  &ng P  &win_slash
                 &ng_ctrl 0 TAB  &ng A  &ng S  &ng D  &ng F  &ng G  &kp LEFT  &kp ENTER  &kp RIGHT  &ng H  &ng J  &ng K  &ng L  &ng SEMI  &kp EXCL
-                &shcap  &ng Z  &ng X  &ng C  &ng V  &ng B  &kp K_MUTE  &kp DOWN  &ng N  &ng M  &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
+                &nag_shcap  &ng Z  &ng X  &ng C  &ng V  &ng B  &kp K_MUTE  &kp DOWN  &ng N  &ng M  &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
                 &win_control 0 0  &ng SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
             >;
             sensor-bindings = <&base_dial>;
@@ -1461,6 +1490,17 @@
             >;
             label = "Win Media";
             sensor-bindings = <&inc_dec_kp LA(RIGHT) LA(LEFT)>;
+        };
+
+        // Layer 19: physical left Shift in either Naginata layout.
+        shift_letters {
+            display-name = "Universal Shift";
+            bindings = <
+&trans &kp Q &kp W &kp E &kp R &kp T                       &kp UP    &kp Y &kp U &kp I     &kp O   &kp P     &kp DOUBLE_QUOTES
+&trans &kp A &kp S &kp D &kp F &kp G   &kp LEFT &kp ENTER &kp RIGHT &kp H &kp J &kp K     &kp L   &kp MINUS &kp SEMI
+&trans &kp Z &kp X &kp C &kp V &kp B             &trans   &kp DOWN  &kp N &kp M &kp COMMA &kp DOT &kp FSLH  &kp EQUAL
+                   &trans &kp SPACE &trans                          &trans &trans &trans
+            >;
         };
     };
 

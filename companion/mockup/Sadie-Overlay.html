@@ -104,7 +104,7 @@ function mapping(sh){
    for(const k of sh?[...left.slice(0,18),'P','-','/']:['⌥','"',';','='])delete map[k]
    break
  case 3:fill(abc,sh?'Œ„´‰ˇÅÍÎÏ˝¸˛Ç◊ıÁ¨ˆØ∏ÓÔÒÚ˜Â¯˘¿':'œ∑´®†åß∂ƒ©Ω≈ç√∫¥¨ˆøπ˙∆˚¬…˜µ≤≥÷');break
- case 4:fill(left.slice(0,12),Array.from({length:12},(_,i)=>'F'+(i+1)));Object.assign(map,{J:'⌘1',K:'⌃U',L:'F4',N:'全画面スクショ',M:'範囲スクショ'});break
+ case 4:fill(left.slice(0,12),Array.from({length:12},(_,i)=>'F'+(i+1)));Object.assign(map,{'⇧':'メモ',Z:'輝度−',X:'輝度＋',V:'音声入力',B:'集中',J:'⌘1',K:'⌃U',L:'F4',N:'全画面スクショ',M:'範囲スクショ'});break
  case 5:fill('ESDFAGZBRV',['↑','←','↓','→','行頭','行末','前の語','次の語','PgUp','PgDn']);fill('YUIOHJKNM',['Full Screen','Desktop','Mission Control','Exposé','Stage Manager','← Space','Space →','通知','切替']);break
  case 6:fill('ASFVRTG␣QW',['前タブ','次タブ','閉じる','一覧','読む','翻訳','保存','空白','遅く','速く']);map['⌥']='終了';break
  case 7:fill('ASERTDFGCVB␣',['前へ','次へ','音声','字幕','字幕切替','PiP','全画面','設定','等速','減速','加速','再生']);map['⌥']='終了';break

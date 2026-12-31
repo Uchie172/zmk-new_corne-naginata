@@ -11,7 +11,7 @@ static inline uint32_t layer_color(unsigned layer, bool shift) {
     case 5: case 17: return 0x00ff38; // WEB
     case 6: case 18: return 0xffb000; // MEDIA
     case 7: return 0xff0000; // SET
-    case 13: return 0x2445ff; // MOD
+    case 13: case 19: return 0x2445ff; // MOD
     case 16: return 0x00ffab; // WIN thumb
     default: return 0;
     }

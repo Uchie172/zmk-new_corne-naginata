@@ -20,7 +20,7 @@ DispatchQueue.main.asyncAfter(deadline:.now()+3){
  const full=document.querySelector('.list [data-k="A"]')?.textContent
  const widths=[innerWidth,innerHeight,document.querySelector('#glass').getBoundingClientRect().height]
  if(val!=='次タブ'||full!=='A次のタブ')throw Error(val+full)
- for(let layer of [0,1,2,3,4,5,6,7,13,14]){
+ for(let layer of [0,1,2,3,4,5,6,7,13,14,19]){
    for(let flags of layer===13?[0,16,24]:[0,8]){
     live({layer,flags,bindings:reference[layer],profile:1,action:0,app:'Preview'})
     const keys=[...document.querySelectorAll('.key')]
@@ -29,7 +29,8 @@ DispatchQueue.main.asyncAfter(deadline:.now()+3){
       if(!$('detail').textContent.includes('スティック'))throw Error('stick')
     }
     if(layer===3||layer===4){
-      const labels=layer===3?{N:'全画面スクショ',M:'範囲スクショ'}:
+      if(layer===3&&keys.find(k=>k.dataset.k==='C').classList.contains('live'))throw Error('FN C')
+      const labels=layer===3?{'⇧':'メモ',Z:'輝度−',X:'輝度＋',V:'音声入力',B:'集中',N:'全画面スクショ',M:'範囲スクショ'}:
         {Y:'Full Screen',U:'Desktop',I:'Mission Control',H:'Stage Manager'}
       for(const [k,label] of Object.entries(labels)){
         const b=keys.find(b=>b.dataset.k===k)

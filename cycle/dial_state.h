@@ -10,7 +10,7 @@ static inline uint8_t input_mode(bool win, bool win_nag, bool mac_nag) {
     return ((win || win_nag) ? INPUT_WIN : 0) | ((mac_nag || win_nag) ? INPUT_NAG : 0);
 }
 
-// Layer IDs from eyelash_corne.keymap. Layers 13 and 16 have no sensor binding.
+// Layer IDs from eyelash_corne.keymap. Layers 13, 16 and 19 have no sensor binding.
 static inline int dial_action_for(int layer, int base, bool selecting) {
     switch (layer) {
     case 0: case 8: return base;
@@ -34,7 +34,7 @@ static inline uint8_t grid_flags(uint8_t flags, int layer, bool option, bool shi
 }
 
 static inline bool dial_valid(struct dial_state s) {
-    return mac_valid(s.mac) && s.layer <= 18 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 64 &&
+    return mac_valid(s.mac) && s.layer <= 19 && s.base < MODE_COUNT && s.action < ACTION_COUNT && s.flags < 64 &&
            (!(s.flags & INPUT_OPTION) || (!(s.flags & (INPUT_WIN | INPUT_NUM)) && s.base == s.action)) &&
            (!(s.flags & INPUT_SHIFT) || (s.flags & (INPUT_NUM | INPUT_OPTION))) &&
            (!(s.flags & INPUT_NUM) || s.action == ZOOM);

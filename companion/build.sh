@@ -14,8 +14,8 @@ cat >"$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>SadieCompanion</string>
 <key>CFBundleName</key><string>Sadie Companion</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.9.3</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>0.9.4</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSAppleEventsUsageDescription</key><string>Apple Musicの再生状態・曲名・アーティストをnice!viewに表示します。</string>
 <key>NSBluetoothAlwaysUsageDescription</key><string>Eyelash Corne の nice!view にMacの日付・時刻・入力モード・音量・アプリ名・曲情報を同期します。</string>

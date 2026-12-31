@@ -16,14 +16,15 @@ function hid(code){
 function live(packet){
  const {layer,flags,action,profile,bindings,app}=packet
  const opt=!!(flags&16)
- mode=opt?3:({0:0,1:1,2:2,3:4,4:5,5:6,6:7,7:8,13:0,14:2})[layer]??0
+ mode=opt?3:({0:0,1:1,2:2,3:4,4:5,5:6,6:7,7:8,13:0,14:2,19:0})[layer]??0
  shift=!!(flags&8)
  const legacy=reference['legacy'+layer]
  const oldNum=legacy && bindings[1]===legacy[1]
  const map={}, hints=[], stock=oldNum?legacy:reference[layer]||[], known=mapping(shift)
  if(oldNum)Object.assign(known,legacyNum(shift))
  const info=mode===6?browse:mode===7?media:null
- if(mode===0)known.Del='⌫'
+ if(layer===19)Object.assign(known,{'⌥':'⌥','␣':'空白','-':'−',';':';','/':'/','=':'='})
+ else if(mode===0)known.Del='⌫'
  if(mode===1)Object.assign(known,{'"':'／','-':'ー',';':'!', '=':'れ','/':'?'})
  if(layer===14&&(!shift||oldNum))Object.assign(known,{Q:'「',A:'（',Z:'『',F:'”'})
  for(const [i,pos] of positions.entries()){
@@ -50,8 +51,8 @@ function live(packet){
     if(hints.length>12)list.style.cssText='grid-template-columns:repeat(3,1fr);gap:0;font-size:11px'
  }else $('body').append(board(true,map))
  document.body.style.setProperty('--a',mode===2&&shift?'#ff82af':colors[mode])
- $('title').textContent=(layer===13&&!opt?'MOD':names[mode])+(shift?' + Shift':'')
- $('sub').textContent=layer===14?'薙刀式 · 数字と記号':layer===13&&!opt?'修飾キー':titles[mode]
+ $('title').textContent=(layer===19?'Universal Shift':layer===13&&!opt?'MOD':names[mode])+(shift?' + Shift':'')
+ $('sub').textContent=layer===14?'薙刀式 · 数字と記号':layer===19?'薙刀式 · QWERTY':layer===13&&!opt?'修飾キー':titles[mode]
  $('mark').innerHTML=svg(icons[mode])
  $('chip').textContent=mode===8?'Bluetooth '+(profile+1):app
  const base=mode===0||mode===1||mode===3

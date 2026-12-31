@@ -5,7 +5,7 @@
 static inline const char *layer_badge(unsigned id) {
     static const char *const labels[] = {
         "BASE", "BASE", "NUM", "FN", "NAV", "WEB", "MEDIA", "SET",
-        "BASE", "BASE", "NUM", "FN", "NAV", "MOD", "NUM", "NUM", "WIN", "WEB", "MEDIA"
+        "BASE", "BASE", "NUM", "FN", "NAV", "MOD", "NUM", "NUM", "WIN", "WEB", "MEDIA", "MOD"
     };
     return id < sizeof(labels) / sizeof(labels[0]) ? labels[id] : "?";
 }

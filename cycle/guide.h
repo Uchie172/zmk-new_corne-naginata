@@ -89,7 +89,43 @@ static void guide(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
     init_rect_dsc(&ink,LVGL_FOREGROUND);
     for (int i=0;i<stride*68;i++) dst[i]=LVGL_BACKGROUND;
 
-    if (layer==3 || layer==11) {
+    if (layer==3) {
+        // Mac FN: 6 physical columns, 3 rows, then the dial hint at y=112.
+        static const uint16_t icons[6][9]={
+            {511,257,381,257,377,257,263,266,508}, // Quick Note
+            {16,130,56,68,325,68,56,130,16},       // dim
+            {16,130,56,124,381,124,56,130,16},     // bright
+            {0},                                  // C is unassigned
+            {56,68,68,324,324,186,16,16,56},       // microphone
+            {60,96,192,384,384,387,198,124,56},    // moon
+        };
+        for (int r=0;r<3;r++) {
+            lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
+            for (int c=0;c<6;c++) {
+                int x=1+11*c, i=r*6+c;
+                char name[]={"OQWERTCASDFGSZXCVB"[i],0};
+                lv_canvas_draw_rect(p,x,0,10,11,&ink);
+                lv_canvas_draw_text(p,x,1,10,&key,name);
+                if (c<5) lv_canvas_draw_rect(p,x+10,11,1,26,&ink);
+                if (r<2) {
+                    // Stack F over the number so 10–12 fit without clipping.
+                    int n=i+1;
+                    lv_canvas_draw_text(p,x,13,10,&action,"F");
+                    for (int d=0;d<(n>=10 ? 2 : 1);d++) {
+                        char digit='0'+(n>=10 && !d ? 1 : n%10);
+                        int dx=x+(n>=10 ? 1+4*d : 3);
+                        for (int y=0;y<7;y++) for (int j=0;j<3;j++)
+                            if (guide_dot(digit,j,y)) src[(23+y)*68+dx+j]=LVGL_FOREGROUND;
+                    }
+                } else {
+                    for (int y=0;y<9;y++) for (int j=0;j<9;j++)
+                        if (icons[c][y]&BIT(8-j)) src[(17+y)*68+x+j]=LVGL_FOREGROUND;
+                    if (c==1 || c==2) lv_canvas_draw_text(p,x,27,10,&action,c==1?"-":"+");
+                }
+            }
+            blit_rows(dst,stride,37*r,src,37);
+        }
+    } else if (layer==11) {
         // Each physical row becomes a column of six key / function pairs.
         action.letter_space=-1;
         for (int row=0;row<6;row++) {
@@ -104,6 +140,8 @@ static void guide(lv_obj_t *p, lv_color_t *src, lv_color_t *dst, int stride,
             }
             blit_rows(dst,stride,2+row*18,src,18);
         }
+    }
+    if (layer==3 || layer==11) {
         lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
         lv_canvas_draw_rect(p,1,0,66,1,&ink);
         action.letter_space=-1;

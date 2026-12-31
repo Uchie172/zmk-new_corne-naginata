@@ -40,7 +40,7 @@ final class Companion: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        menu.addItem(withTitle: "Sadie Companion  0.9.3", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Sadie Companion  0.9.4", action: nil, keyEquivalent: "")
         menu.addItem(status)
         menu.addItem(last)
         menu.addItem(ime)
