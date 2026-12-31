@@ -160,10 +160,11 @@ static void draw(struct k_work *work) {
         stride=160;
     } else {
         lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
-        draw_base_clock(panel,sample,now);
-        blit_rows(buf,stride,0,pixels,68);
-        draw_status(panel,pixels,flags,keys,input);
-        blit_rows(buf,stride,68,pixels,52);
+        int clock_height=draw_base_clock(panel,sample,now);
+        int status_height=stride-20-clock_height;
+        blit_rows(buf,stride,0,pixels,clock_height);
+        draw_status(panel,pixels,flags,keys,input,status_height);
+        blit_rows(buf,stride,clock_height,pixels,status_height);
     }
     if (!grid) {
         lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);

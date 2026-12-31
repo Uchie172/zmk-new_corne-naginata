@@ -45,25 +45,30 @@ static void draw_layer_title(lv_obj_t *canvas, int y, int layer) {
     }
 }
 
-static void draw_status(lv_obj_t *p,lv_color_t *src,int flags,unsigned mods,unsigned ime) {
+static void draw_status(lv_obj_t *p,lv_color_t *src,int flags,unsigned mods,unsigned ime,int height) {
     lv_canvas_fill_bg(p,LVGL_BACKGROUND,LV_OPA_COVER);
     if (flags<0) return;
     bool nag=flags & INPUT_NAG, win=flags & INPUT_WIN;
     bool paired=!win && ime;
+    // Center IME and Naginata between the clock and the layer badge.
+    // Keep Caps Lock above this line and the modifier icons below it.
+    int middle=(height-17)/2;
+    int caps_top=(middle-11)/2;
+    int mods_top=middle+17+(height-middle-17-13)/2;
     for (int y=0;y<17;y++) {
         if (nag && y<16) for (int x=0;x<45;x++)
             if (kanji[7+x/15][x%15] & BIT(y))
-                src[(y+4)*68+(paired ? 1 : 11)+x]=LVGL_FOREGROUND;
+                src[(y+middle)*68+(paired ? 1 : 11)+x]=LVGL_FOREGROUND;
         if (paired) for (int x=0;x<17;x++)
-            if (ime_pixel(ime,x,y)) src[(y+4)*68+(nag ? 49 : 26)+x]=LVGL_FOREGROUND;
+            if (ime_pixel(ime,x,y)) src[(y+middle)*68+(nag ? 49 : 26)+x]=LVGL_FOREGROUND;
     }
     for (int y=0;y<13;y++) for (int x=0;x<68;x++)
-        if (mod_pixel(x,y,win,mods)) src[(y+37)*68+x]=LVGL_FOREGROUND;
+        if (mod_pixel(x,y,win,mods)) src[(y+mods_top)*68+x]=LVGL_FOREGROUND;
     if (mods & 16) for (int y=5;y<16;y++) for (int x=2;x<13;x++)
-        if (lock_pixel(2,x,y)) src[(y+17)*68+x+26]=LVGL_FOREGROUND;
+        if (lock_pixel(2,x,y)) src[(caps_top+y-5)*68+x+26]=LVGL_FOREGROUND;
 }
 
-static void draw_base_clock(lv_obj_t *p, struct sadie_time t, int64_t now) {
+static int draw_base_clock(lv_obj_t *p, struct sadie_time t, int64_t now) {
     char date[10]={0}, time[6]="--:--";
     lv_draw_label_dsc_t label;
     init_label_dsc(&label,LVGL_FOREGROUND,&lv_font_montserrat_14,LV_TEXT_ALIGN_CENTER);
@@ -71,22 +76,19 @@ static void draw_base_clock(lv_obj_t *p, struct sadie_time t, int64_t now) {
         base_date_read(t,now,date);
         clock_read(t,now,time);
     }
-    // Center the three line boxes in 68 px, with equal space between them.
-    const int gap=5;
-    int height=lv_font_montserrat_14.line_height+lv_font_montserrat_12.line_height+
-               lv_font_montserrat_16.line_height+2*gap;
-    int y=(68-height)/2;
+    int y=4;
     if (date[0]) {
         lv_canvas_draw_text(p,0,y,68,&label,date);
-        y+=label.font->line_height+gap;
+    }
+    y+=label.font->line_height+2;
+    if (date[0]) {
         label.font=&lv_font_montserrat_12;
         lv_canvas_draw_text(p,0,y,68,&label,date+6);
-        y+=label.font->line_height+gap;
-    } else {
-        y=(68-lv_font_montserrat_16.line_height)/2;
     }
+    y+=lv_font_montserrat_12.line_height+4;
     label.font=&lv_font_montserrat_16;
     lv_canvas_draw_text(p,0,y,68,&label,time);
+    return y+label.font->line_height;
 }
 
 static void draw_date(lv_obj_t *p,struct sadie_time t,int64_t now,int y) {

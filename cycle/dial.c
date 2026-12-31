@@ -212,13 +212,16 @@ static void draw_profiles(bool compact) {
             start=k_uptime_get();
         }
         if (!(current.flags & INPUT_WIN) && name[0]) {
+            // BASE: logo ends at y=80, dial border starts at 137, panel starts at 68.
+            label.font=&lv_font_montserrat_12;
+            const int app_y=(81+137-label.font->line_height)/2-68;
             int width=lv_txt_get_width(name,strlen(name),label.font,0,LV_TEXT_FLAG_NONE);
             if (width>64) {
                 label.align=LV_TEXT_ALIGN_LEFT;
                 int offset=music_offset(width,k_uptime_get()-start);
-                lv_canvas_draw_text(panel,2-offset,35,width+2,&label,name);
+                lv_canvas_draw_text(panel,2-offset,app_y,width+2,&label,name);
                 k_work_reschedule(&clock_work,K_MSEC(MUSIC_FRAME_MS));
-            } else lv_canvas_draw_text(panel,0,35,68,&label,name);
+            } else lv_canvas_draw_text(panel,0,app_y,68,&label,name);
         }
 #endif
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
