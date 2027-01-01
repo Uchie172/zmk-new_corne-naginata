@@ -1,5 +1,6 @@
 build:
   cmake: cycle
+  kconfig: zmk-naginata-universal/Kconfig
   settings:
     board_root: .
     dts_root: cycle

@@ -22,7 +22,9 @@ static bool draw_overlay(bool show_guide,struct dial_state current) {
     k_spinlock_key_t key = k_spin_lock(&lock);
     int64_t remaining = volume_until - k_uptime_get();
     k_spin_unlock(&lock, key);
-    if (remaining <= 0 && !show_guide) {
+    unsigned edit=dial_edit(current.layer);
+    bool editing=edit==3 || edit==4;
+    if (!editing && remaining <= 0 && !show_guide) {
         if (overlay) lv_obj_add_flag(overlay, LV_OBJ_FLAG_HIDDEN);
         return false;
     }
@@ -32,9 +34,15 @@ static bool draw_overlay(bool show_guide,struct dial_state current) {
         if (!overlay) return false;
     }
     bool option=current.flags & INPUT_OPTION;
-    int stride=(remaining>0 || option) ? 160 : 136;
+    int stride=(editing || remaining>0 || option) ? 160 : 136;
     lv_canvas_set_buffer(overlay,buf,stride,68,LV_IMG_CF_TRUE_COLOR);
     lv_obj_align(overlay,LV_ALIGN_TOP_LEFT,160-stride,0);
+    if (editing) {
+        draw_edit(panel,pixels,buf,edit);
+        lv_obj_clear_flag(overlay,LV_OBJ_FLAG_HIDDEN);
+        lv_obj_invalidate(overlay);
+        return true;
+    }
     if (remaining<=0) {
         if (option) option_view(panel,pixels,buf,false,current.flags & INPUT_SHIFT);
         else guide(panel,pixels,buf,stride,false,current.layer,current.flags);

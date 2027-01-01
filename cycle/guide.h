@@ -10,6 +10,7 @@ static void blit_rows(lv_color_t *dst, int stride, int y, const lv_color_t *src,
 }
 
 #include "settings_guide.h"
+#include "edit_guide.h"
 
 static bool has_guide(int layer) {
     return layer == 7 || layer == 2 || layer == 10 || layer == 14 || layer == 15 ||

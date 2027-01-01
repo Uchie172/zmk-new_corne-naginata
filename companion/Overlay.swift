@@ -83,7 +83,7 @@ final class Overlay: NSObject, WKNavigationDelegate {
             footer{white-space:nowrap;flex-wrap:nowrap}#detail{font-size:12px}
             </style>
             """
-            let script=try js+"\nconst reference="+read("OverlayReference.json")+";\n"+read("Overlay.js")
+            let script=try js+"\nconst reference="+read("OverlayReference.json")+";\n"+read("OverlayLayout.js")+"\n"+read("Overlay.js")
             web.loadHTMLString(head+style+"<script>"+script+"</script></html>",baseURL:nil)
         } catch { state.title="画面ファイルを読み込めません" }
         NotificationCenter.default.addObserver(self,selector:#selector(reposition),name:NSApplication.didChangeScreenParametersNotification,object:nil)
@@ -182,7 +182,8 @@ final class Overlay: NSObject, WKNavigationDelegate {
         let elapsed=ProcessInfo.processInfo.systemUptime-entered
         let peek=data[2]&64 != 0
         compact=false
-        if policy==0 && !peek {
+        let edit=layer==1 ? Int(data[5] >> 5) : 0
+        if policy==0 && !peek && !(1...4).contains(edit) {
             if !option && [0,1,13,19].contains(layer) { hide();return }
             if [5,6].contains(layer) {
                 if elapsed>=2 { hide(animated:true);return }
@@ -196,7 +197,7 @@ final class Overlay: NSObject, WKNavigationDelegate {
         let ids = stride(from:6,to:198,by:4).map { i in
             (0..<4).reduce(0) { $0 | (Int(data[i+$1]) << (8*$1)) }
         }
-        let args:[String:Any]=["layer":layer,"flags":Int(data[2]),"action":Int(data[3]),
+        let args:[String:Any]=["edit":edit,"layer":layer,"flags":Int(data[2]),"action":Int(data[3]),
                                "profile":Int(data[4]),"bindings":ids,"app":appName,"smart":Int(smart)]
         reposition()
         panel.alphaValue=CGFloat(opacity)/100

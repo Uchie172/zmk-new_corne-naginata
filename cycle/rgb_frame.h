@@ -18,7 +18,7 @@ static inline int sadie_frame(const struct device *dev, struct led_rgb *frame, s
     uint32_t now = k_uptime_get_32();
     unsigned flags = on ? atomic_get(&sadie_fx) : 0;
     motion_update(&motion,flags,now);
-    if (kind != BLACKOUT && !(flags & FX_NUM_SHIFT) && (motion.pulse || (flags & FX_MOD))) {
+    if (kind != BLACKOUT && !(flags & (FX_NUM_SHIFT | FX_EDIT)) && (motion.pulse || (flags & FX_MOD))) {
         for (size_t i=0; i<count; ++i) {
             uint32_t c = motion_rgb(&motion,i,now);
             frame[i] = (struct led_rgb){.r=c>>16,.g=(c>>8)&255,.b=c&255};

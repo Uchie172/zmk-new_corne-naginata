@@ -13,6 +13,7 @@
 #include <dt-bindings/zmk/keys.h>
 #include "util.h"
 #include "dial_state.h"
+#include "edit_data.h"
 #include "tile_preview.h"
 #include "guide.h"
 #include <zmk/endpoints.h>
@@ -51,6 +52,9 @@ struct dial_state dial_current(void) {
             state.action = action;
             unsigned mods = zmk_hid_get_explicit_mods();
             if (mods) state.flags |= INPUT_MOD;
+            // Preserve the Companion's display IDs without activating a keymap layer.
+            if (mods && (state.layer==1 || state.layer==9))
+                state.layer=(mods & ~(MOD_LSFT | MOD_RSFT)) ? 13 : 19;
             state.flags = grid_flags(state.flags, id, mods & (MOD_LALT | MOD_RALT),
                                      mods & (MOD_LSFT | MOD_RSFT));
             break;
@@ -64,12 +68,29 @@ struct dial_state dial_current(void) {
 static atomic_t mac_tile, win_tile;
 static void refresh(void);
 static atomic_t overlay_peek;
+static atomic_t edit_pending, edit_visible;
+unsigned dial_edit(unsigned layer) {
+    return layer==1 || layer==9 ? atomic_get(&edit_visible) : 0;
+}
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_RPC)
 #include "clock_rpc.h"
 #include "overlay_rpc.h"
 #else
 static inline void overlay_changed(void) {}
 #endif
+// Delay the guide only. Quick chords keep the normal screen and lighting.
+static void show_edit(struct k_work *work) {
+    unsigned mode=atomic_get(&edit_pending);
+    if (atomic_set(&edit_visible,mode)==mode) return;
+    dial_sync_changed();
+    overlay_changed();
+    if (zmk_display_is_initialized()) refresh();
+}
+static K_WORK_DELAYABLE_DEFINE(edit_timer,show_edit);
+void naginata_edit_changed(uint8_t mode) {
+    atomic_set(&edit_pending,mode);
+    k_work_reschedule(&edit_timer,mode ? K_MSEC(NG_GUIDE_DELAY) : K_NO_WAIT);
+}
 #include "volume_overlay.h"
 
 void tile_preview_update(uint8_t layer, unsigned cursor) {

@@ -1,3 +1,5 @@
+**Sadie** · [Naginata Universal 0.2.0](zmk-naginata-universal/README.md) · [Keymap](zmk-naginata-universal/generated/KEYMAP.md) · [Companion](companion/README.md)
+
 - [English](README_EN.md)
 
 

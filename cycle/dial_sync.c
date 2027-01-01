@@ -1,6 +1,7 @@
 #include <zephyr/logging/log.h>
 #include <zmk/event_manager.h>
 #include "dial_state.h"
+#include "edit_data.h"
 #include "clock_time.h"
 #include "music_link.h"
 #include "rgb_keys.h"
@@ -15,8 +16,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 atomic_t sadie_rgb_color, sadie_fx;
 
-static void sync_fx(struct dial_state s) {
-    unsigned flags = FX_LINK;
+static void sync_fx(struct dial_state s,unsigned edit) {
+    unsigned flags = FX_LINK | (edit ? FX_EDIT : 0);
     if (s.flags & INPUT_MOD) flags |= FX_MOD;
     if (s.flags & INPUT_NAG) flags |= FX_NAG;
     if ((s.flags & INPUT_NUM) && (s.flags & INPUT_SHIFT)) flags |= FX_NUM_SHIFT;
@@ -24,7 +25,10 @@ static void sync_fx(struct dial_state s) {
     atomic_set(&sadie_fx, flags);
 }
 
-static uint32_t dial_color(struct dial_state s) {
+static uint32_t dial_color(struct dial_state s,unsigned edit) {
+    static const uint32_t colors[]=NG_EDIT_COLORS;
+    if (edit && edit<ARRAY_SIZE(colors))
+        return (edit>=3)==IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) ? colors[edit] : LAYER_DARK;
     if ((s.layer==5 || s.layer==6 || s.layer==17 || s.layer==18) && !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)) return LAYER_DARK;
     uint32_t layer = layer_color(s.layer, s.flags & INPUT_SHIFT);
     if (layer || (s.flags & INPUT_WIN)) return layer;
@@ -58,6 +62,7 @@ ZMK_RELAY_EVENT_HANDLE(dial_query, dq8, );
 ZMK_RELAY_EVENT_HANDLE(strip_ack, sa8, );
 #include "strip_tx.h"
 void view_clock(uint8_t out[6]);
+unsigned dial_edit(unsigned layer);
 static atomic_t force_send;
 static void publish(struct k_work *work) {
     static struct view_state previous;
@@ -65,10 +70,12 @@ static void publish(struct k_work *work) {
     unsigned raw=zmk_hid_get_explicit_mods();
     struct view_state v={now.base,now.action,now.flags,now.layer,now.mac.ime,now.mac.profile,
         ((raw | (raw>>4))&15) | ((zmk_hid_indicators_get_current_profile()&2)<<3)};
+    unsigned edit=dial_edit(now.layer);
+    v.mods |= edit<<5; // 4 modifier bits + Caps Lock + 3 edit bits
     view_clock(v.time);
     if (!atomic_set(&force_send,0) && !memcmp(&previous,&v,sizeof(v))) return;
-    atomic_set(&sadie_rgb_color, dial_color(now));
-    sync_fx(now);
+    atomic_set(&sadie_rgb_color, dial_color(now,edit));
+    sync_fx(now,edit);
     previous = v;
     raise_view_state(v);
 }
@@ -150,7 +157,12 @@ static void draw(struct k_work *work) {
     if (!screen) screen=lv_canvas_create(lv_layer_top());
     if (!screen) return;
     int stride=140;
-    if (has_guide(layer)) {
+    unsigned edit=value<0 ? 0 : (value>>8)&7;
+    bool editing=edit==1 || edit==2;
+    if (editing) {
+        stride=160;
+        draw_edit(panel,pixels,buf,edit);
+    } else if (has_guide(layer)) {
         stride=160;
         guide(panel,pixels,buf,stride,true,layer,flags);
     } else if (grid) {
@@ -166,7 +178,7 @@ static void draw(struct k_work *work) {
         draw_status(panel,pixels,flags,keys,input,status_height);
         blit_rows(buf,stride,clock_height,pixels,status_height);
     }
-    if (!grid) {
+    if (!grid && !editing) {
         lv_canvas_fill_bg(panel,LVGL_BACKGROUND,LV_OPA_COVER);
         draw_layer_title(panel,0,layer);
         blit_rows(buf,stride,stride-20,pixels,20);
@@ -174,7 +186,7 @@ static void draw(struct k_work *work) {
     lv_canvas_set_buffer(screen,buf,stride,68,LV_IMG_CF_TRUE_COLOR);
     lv_obj_align(screen,LV_ALIGN_TOP_LEFT,0,0);
     lv_obj_invalidate(screen);
-    if (sample.valid && !has_guide(layer) && !grid) {
+    if (sample.valid && !editing && !has_guide(layer) && !grid) {
         int64_t elapsed=sample.seconds*1000LL+now-sample.synced;
         k_work_reschedule_for_queue(zmk_display_work_q(),&minute_timer,K_MSEC(60000-elapsed%60000));
     }
@@ -235,12 +247,14 @@ static int received(const zmk_event_t *eh) {
     set_time_packet(&t,packet,7,k_uptime_get());
     if (dial_valid(s) && zmk_split_bt_peripheral_is_connected()) {
         k_spinlock_key_t key = k_spin_lock(&mac_lock);
-        atomic_set(&sadie_rgb_color, dial_color(s));
-        sync_fx(s);
+        unsigned edit=v.mods>>5;
+        if (edit>4) edit=0;
+        atomic_set(&sadie_rgb_color, dial_color(s,edit));
+        sync_fx(s,edit);
         ime=v.ime;
-        mods=v.mods;
+        mods=v.mods&31;
         local_time=t;
-        atomic_set(&snapshot, (s.flags << 16) | s.layer);
+        atomic_set(&snapshot, (s.flags << 16) | (edit<<8) | s.layer);
         k_spin_unlock(&mac_lock, key);
         redraw();
     }
