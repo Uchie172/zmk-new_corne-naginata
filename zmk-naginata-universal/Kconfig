@@ -1,0 +1,66 @@
+config NAGINATA
+    bool "Enable Naginata"
+    default y
+
+if NAGINATA
+
+choice
+    prompt "Naginata default OS"
+    default NAGINATA_DEFAULT_OS_MACOS
+    help
+      薙刀式が起動時に想定するOS。実行時にF15(Windows)/F16(macOS)/F17(Linux)で切り替え可能。
+
+config NAGINATA_DEFAULT_OS_WINDOWS
+    bool "Windows"
+
+config NAGINATA_DEFAULT_OS_MACOS
+    bool "macOS"
+
+config NAGINATA_DEFAULT_OS_LINUX
+    bool "Linux"
+
+endchoice
+
+config NAGINATA_PERSISTENT_STATE
+    bool "Naginata Persistent State"
+    default y
+    select SETTINGS
+    help
+      Enable persistent storage of Naginata state across reboots.
+      This feature requires CONFIG_SETTINGS to be enabled.
+
+config NAGINATA_MIN_OVERLAP_MS
+    int "Minimum overlap time for simultaneous keys (ms)"
+    default 50
+    range 0 1000
+    help
+      Treat two character keys whose overlap is shorter than this value as
+      separate keystrokes. Set to 0 to retain the legacy overlap behavior.
+
+config NAGINATA_UNIVERSAL_MODS
+    hex "Physical modifiers routing &ng keys to QWERTY"
+    default 0xff
+    range 0x00 0xff
+    help
+      Standard HID modifier bits. 0xdd excludes left/right Shift, 0 disables bypass.
+
+config NAGINATA_ROMAJI_SYMBOLS
+    bool "Use optional two-letter IME mappings for uncommon symbols"
+    default n
+    help
+      Requires a customizable romaji table. Map za/zb to 《/》, zo to ○,
+      zm to × and zd to ―. No utility runs on the host.
+
+config NAGINATA_PAIR_BRACKETS
+    bool "JK + F/W/S/X inserts both brackets and moves left"
+    default y
+
+config NAGINATA_CONFIRM_PAIRS
+    bool "Send Enter to commit an IME pair before moving left"
+    depends on NAGINATA_PAIR_BRACKETS
+    default n
+    help
+      Only enable if the Japanese IME keeps these brackets in composition.
+      Auto-committing IMEs may insert a newline or submit a message.
+
+endif # NAGINATA

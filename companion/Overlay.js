@@ -13,7 +13,29 @@ function hid(code){
  n>=58&&n<=69?'F'+(n-57):({40:'↵',41:'Esc',42:'⌫',43:'Tab',44:'空白',45:'-',46:'=',47:'[',48:']',49:'\\',51:';',52:"'",53:'`',54:',',55:'.',56:'/',76:'Del',79:'→',80:'←',81:'↓',82:'↑',224:'⌃',225:'⇧',226:'⌥',227:'⌘'})[n]||'#'+n
  return ['⌃','⇧','⌥','⌘'].filter((_,i)=>m&(1<<i)).join('')+name
 }
+// Keys follow the Sadie physical legends, including "-" for Naginata SEMI.
+function editBoard(edit,app){
+ const [pair,subtitle,color,labels]=editGuides[edit-1]
+ const keys=edit<=2?'YUIOPHJKL-NM,./':'QWERTASDFGZXCVB'
+ const map=Object.fromEntries([...keys].map((k,i)=>[k,labels[i]]))
+ mode=0
+ shift=false
+ document.body.style.setProperty('--a',color)
+ $('title').textContent='薙刀式　'+[...pair].join(' + ')
+ $('sub').textContent=subtitle
+ $('mark').innerHTML=svg(icons[1])
+ $('chip').textContent=app
+ $('body').replaceChildren(board(false,map),board(true,map))
+ for(const el of $('body').querySelectorAll('.key')){
+   if(pair.includes(el.dataset.k))el.classList.add('live','hot')
+   const label=el.querySelector('i')
+   if(label)label.classList.add('long')
+ }
+ for(const el of $('body').querySelectorAll('.screen'))el.textContent=pair
+ $('foot').textContent=[...pair].join(' + ')+' を押したまま、'+(edit<=2?'右手':'左手')+'で操作　·　離すと終了'
+}
 function live(packet){
+ if(packet.layer===1 && editGuides[packet.edit-1])return editBoard(packet.edit,packet.app)
  const {layer,flags,action,profile,bindings,app}=packet
  const opt=!!(flags&16)
  mode=opt?3:({0:0,1:1,2:2,3:4,4:5,5:6,6:7,7:8,13:0,14:2,19:0})[layer]??0
@@ -25,7 +47,10 @@ function live(packet){
  const info=mode===6?browse:mode===7?media:null
  if(layer===19)Object.assign(known,{'⌥':'⌥','␣':'空白','-':'−',';':';','/':'/','=':'='})
  else if(mode===0)known.Del='⌫'
- if(mode===1)Object.assign(known,{'"':'／','-':'ー',';':'!', '=':'れ','/':'?'})
+ if(mode===1){
+    for(const key of 'QWERTASDFGZXCVBYUIOPHJKL-NM,./')delete known[key]
+    Object.assign(known,naginataBase,{'"':'／',';':'!', '=':'?'})
+ }
  if(layer===14&&(!shift||oldNum))Object.assign(known,{Q:'「',A:'（',Z:'『',F:'”'})
  for(const [i,pos] of positions.entries()){
     const id=bindings[pos],key=caps[i]

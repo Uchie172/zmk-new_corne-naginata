@@ -21,7 +21,6 @@ manifest:
   #
   # zmkfirmware : ZMK公式
   # cormoran     : DYA等の機能を含むZMK forkおよび追加モジュール
-  # eswai        : 薙刀式（Naginata）入力用モジュール
   #
   remotes:
     - name: zmkfirmware
@@ -30,8 +29,6 @@ manifest:
     - name: cormoran
       url-base: https://github.com/cormoran
 
-    - name: eswai
-      url-base: https://github.com/eswai
 
 
   # ===========================================================================
@@ -141,17 +138,8 @@ manifest:
 
 
     # -------------------------------------------------------------------------
-    # Naginata
-    # -------------------------------------------------------------------------
-    #
-    # 薙刀式（Naginata）入力をZMKで使用するためのモジュール。
-    #
-    # 現在値：mainブランチ
-    #
-    - name: zmk-naginata
-      remote: eswai
-      revision: main
-
+    # Naginata Universal is bundled in zmk-naginata-universal/.
+    # Do not load a second behavior-naginata implementation.
 
   # ===========================================================================
   # Self

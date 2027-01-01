@@ -3,3 +3,6 @@ zmk/
 modules/
 tools/
 .west/
+
+!zmk-naginata-universal/tools/
+__pycache__/

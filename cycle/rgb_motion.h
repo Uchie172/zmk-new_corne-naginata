@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-enum { FX_MOD = 1, FX_IME = 2, FX_JP = 4, FX_NAG = 8, FX_NUM_SHIFT = 16, FX_LINK = 32 };
+enum { FX_MOD = 1, FX_IME = 2, FX_JP = 4, FX_NAG = 8, FX_NUM_SHIFT = 16, FX_LINK = 32, FX_EDIT = 64 };
 enum { LANGUAGE_FLASH_MS = 150 };
 struct rgb_motion {
     unsigned previous;

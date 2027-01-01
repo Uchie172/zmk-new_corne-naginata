@@ -1,6 +1,6 @@
 #pragma once
 // Read-only Studio subscription. Never transmit pressed positions or typed text.
-// v1: version, layer, flags, dial, profile, reserved, 48 little-endian bindings.
+// v1: version, layer, flags, dial, profile, dial base (bits 0-4) + edit mode (bits 5-7), 48 little-endian bindings.
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/iterable_sections.h>
 static struct zmk_rpc_custom_subsystem_meta overlay_meta = {
@@ -24,7 +24,7 @@ static uint32_t overlay_id(const struct zmk_behavior_binding *b) {
 static void overlay_snapshot(uint8_t *out) {
     struct dial_state s=dial_current();
     out[0]=1; out[1]=s.layer; out[2]=(s.flags & ~INPUT_MOD) | (atomic_get(&overlay_peek) ? 0x40 : 0);
-    out[3]=s.action; out[4]=zmk_ble_active_profile_index(); out[5]=s.base;
+    out[3]=s.action; out[4]=zmk_ble_active_profile_index(); out[5]=s.base | (dial_edit(s.layer)<<5);
     for (int i=0;i<48;i++) {
         const struct zmk_behavior_binding *b=zmk_keymap_get_layer_binding_at_idx(s.layer,i);
         if ((s.layer==14 || s.layer==15) && b && b->behavior_dev &&

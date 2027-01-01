@@ -7,33 +7,6 @@
 // Windows 47: tap Japanese, hold Win. 46 + 47: PowerToys Run.
 // NAV + M: keep NAV down, tap M repeatedly, release NAV to select.
 // Windows NAV: U desktop, I task view, N notifications. Use 47 + E/R/P.
-// Use one Universal modifier at a time. Release NAV before other shortcuts.
-// 薙刀式の記号入力
-//   JK + W    『|』  NUM + Z と同じ
-//   JK + S    （|）  NUM + A と同じ
-//   JK + X    【|】  Mac標準日本語入力（US）: Option+9 / Option+0
-//                    Windows Google日本語入力: ローマ字テーブルに zx → 【 と zc → 】 を追加。
-//                    両OSとも確定後の空行で試す。Macで改行される場合はmac_sumiのEnterを外す。
-//   JK + A    …   三点リーダー1文字（v2で追加、実機未確認）
-//   JK + F    「|」  確定後にカーソルを内側へ移動（v3）
-//   JK + D    ？  疑問符（前版で入力を確認）
-//   JK + C    ！  感嘆符（前版で入力を確認）
-//
-// 打鍵方法
-//   J・Kと対象の文字キーをほぼ同時に押し、3キーを離してから次の入力に移る。
-//   最初の押下から最後の押下までの猶予は80ms。JKを押したまま待つと、
-//   コンボが成立せず、元の薙刀式の編集処理が動くことがある。
-//
-// 確定動作の違い
-//   JK + A/D/C ：記号のみを入力する。Enterは送らない。
-//   JK + Fは薙刀式＋NUMのQと同じ動作。
-//   薙刀式＋NUM：Q・A・F・Zではペア入力後にEnterを送り、左矢印で内側に戻す。
-//
-// 動作確認
-//   1. MacとWindowsそれぞれで薙刀式に切り替え、JK + Aで「…」が1文字出るか確認する。
-//   2. JK + DとJK + Cの出力を、右端の専用キー（？は41、！は27）と比較する。
-//   3. 通常の文章でJ・K・A・D・C・Fを使い、遅延や意図しない記号入力がないか確認する。
-
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/mouse.h>
 #include <input/processors.dtsi>
@@ -135,17 +108,6 @@
 
 
         // ---------------------------------------------------------------------
-        // 三点リーダー（Windows / Google日本語入力）
-        // ---------------------------------------------------------------------
-        // ローマ字入力中に z とピリオドを順番に送る。変換確定は行わない。
-        win_ellipsis: win_ellipsis {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <20>;
-            bindings = <&kp Z &kp DOT>;
-        };
-
-        // ---------------------------------------------------------------------
         // macOS Input Source
         // ---------------------------------------------------------------------
         // 英数入力へ確実に切り替えるため、LANG2を2回送信する。
@@ -171,7 +133,7 @@
             #binding-cells = <0>;
             wait-ms = <15>;
             tap-ms = <10>;
-            bindings = <&macro_tap &to LY_MAC_NAG &kp LANG1>;
+            bindings = <&macro_tap &ng F16 &to LY_MAC_NAG &kp LANG1>;
         };
 
         // macOSを英数入力へ切り替え、Macレイヤーへ戻る。
@@ -210,7 +172,7 @@
             #binding-cells = <0>;
             wait-ms = <15>;
             tap-ms = <10>;
-            bindings = <&macro_tap &to LY_WIN_NAG &kp WIN_IME_ON>;
+            bindings = <&macro_tap &ng F15 &to LY_WIN_NAG &kp WIN_IME_ON>;
         };
 
         // ---------------------------------------------------------------------
@@ -271,31 +233,6 @@
         };
 
         // ---------------------------------------------------------------------
-        // Universal Cmd / Ctrl
-        // ---------------------------------------------------------------------
-        // 押している間、Universal Cmdレイヤー + Commandを有効化。
-        // 薙刀式使用中でも通常のQWERTY配置でCmdショートカットを使用できる。
-
-        univ_alt: univ_alt {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings = <&macro_press &mo LY_UNIVERSAL &kp LALT>,
-                <&macro_pause_for_release>,
-                <&macro_release &kp LALT &mo LY_UNIVERSAL>;
-        };
-
-        univ_win: univ_win {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings = <&macro_press &mo LY_UNIVERSAL &kp LGUI>,
-                <&macro_pause_for_release>,
-                <&macro_release &kp LGUI &mo LY_UNIVERSAL>;
-        };
-
         mac_nav_hold: mac_nav_hold {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
@@ -346,21 +283,6 @@
                 <&macro_release &kp TAB>;
         };
 
-        universal_cmd: universal_cmd {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings =
-                <&macro_press>,
-                <&mo LY_UNIVERSAL &kp LGUI>,
-                <&macro_pause_for_release>,
-                <&macro_release>,
-                <&kp LGUI &mo LY_UNIVERSAL>;
-        };
-
-        // 押している間、Universal Cmdレイヤー + Controlを有効化。
-
         // Windows only. RCTRL is reserved for the thumb; first Tab swaps it for LALT.
         win_first_tab: win_first_tab {
             compatible = "zmk,behavior-macro";
@@ -394,7 +316,7 @@
             tap-ms = <0>;
             bindings =
                 <&macro_press>,
-                <&mo LY_WIN_THUMB &kp RCTRL>,
+                <&mo LY_WIN_THUMB &ng RCTRL>,
                 <&macro_pause_for_release>,
                 <&macro_release>,
                 <&mo LY_WIN_THUMB>,
@@ -408,20 +330,6 @@
             bindings = <&macro_tap &to LY_WIN &kp WIN_IME_OFF &kp LA(SPACE)>;
         };
 
-        universal_ctrl: universal_ctrl {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings =
-                <&macro_press>,
-                <&mo LY_UNIVERSAL &kp LCTRL>,
-                <&macro_pause_for_release>,
-                <&macro_release>,
-                <&kp LCTRL &mo LY_UNIVERSAL>;
-        };
-
-        // ---------------------------------------------------------------------
         // NUM sends opening symbols only. Keep IME confirmation for Japanese.
         open_kagi: open_kagi {
             compatible = "zmk,behavior-macro";
@@ -458,60 +366,6 @@
             bindings = <&kp Z &kp LBKT &kp ENTER>;
         };
 
-        // Pair macros for non-NUM combos.
-        // 「|」
-
-        // IMEで未確定になる環境用。自動確定時にはEnterで改行されるため注意。
-        pair_kagi: pair_kagi {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp LBKT &kp RIGHT_BRACKET &kp ENTER &kp LEFT>;
-        };
-
-        // Windows / Google日本語入力: z[ → z] → 確定 → 左
-        win_nijukagi: win_nijukagi {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp Z &kp LBKT &kp Z &kp RIGHT_BRACKET &kp ENTER &kp LEFT>;
-        };
-
-        // Mac 『|』
-
-        pair_nijukagi: pair_nijukagi {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp LBRC &kp RIGHT_BRACE &kp ENTER &kp LEFT>;
-        };
-
-        // 全角丸括弧（IMEの記号設定に依存）
-        // 開く → 閉じる → 確定 → 1文字左へ移動
-        pair_jp_paren: pair_jp_paren {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp LPAR &kp RPAR &kp ENTER &kp LEFT>;
-        };
-
-        // Mac: 標準日本語入力・US配列。Option+9、Option+0
-        mac_sumi: mac_sumi {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp LA(N9) &kp LA(N0) &kp ENTER &kp LEFT>;
-        };
-
-        // Windows: zx → 【、zc → 】（ローマ字テーブルの追加設定が必要）
-        win_sumi: win_sumi {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <45>;
-            bindings = <&kp Z &kp X &kp Z &kp C &kp ENTER &kp LEFT>;
-        };
-
-        // ---------------------------------------------------------------------
         // Full-width Symbols
         // ---------------------------------------------------------------------
         // 全角スラッシュ「／」
@@ -588,7 +442,7 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <0>;
             flavor = "balanced";
-            bindings = <&univ_alt>, <&kp>;
+            bindings = <&ng>, <&kp>;
         };
 
         jp_win: jp_win {
@@ -597,7 +451,7 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <0>;
             flavor = "hold-preferred";
-            bindings = <&univ_win>, <&win_jp>;
+            bindings = <&ng>, <&win_jp>;
         };
 
         mac_nav_key: mac_nav_key {
@@ -791,21 +645,10 @@
                        <&macro_release &kp GLOBE>;
         };
 
-        // Keep Shift independent of Cmd/Ctrl/Alt release order.
-        shift_qwerty: shift_qwerty {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <0>;
-            tap-ms = <0>;
-            bindings = <&macro_press &mo LY_SHIFT_QWERTY &kp LSHIFT>,
-                       <&macro_pause_for_release>,
-                       <&macro_release &kp LSHIFT &mo LY_SHIFT_QWERTY>;
-        };
-
         nag_shcap: nag_shcap {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
-            bindings = <&shift_qwerty>, <&kp CAPS>;
+            bindings = <&ng LSHIFT>, <&kp CAPS>;
         };
 
         shcap: shcap {
@@ -836,7 +679,7 @@
         // 左親指（42）をMacの英数・薙刀式レイヤーで共用する。
         //
         // Tap ：ng_off（英数入力）
-        // Hold：universal_cmd（Command + QWERTY）
+        // Hold：LGUI（Command + QWERTY）
 
         ng_cmd: ng_cmd {
             compatible = "zmk,behavior-hold-tap";
@@ -844,13 +687,13 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <0>;
             flavor = "hold-preferred";
-            bindings = <&universal_cmd>, <&ng_off>;
+            bindings = <&ng>, <&ng_off>;
         };
 
         // MacとWindowsの薙刀式レイヤーで使用する（13）。
         //
         // Tap ：第2引数のキー（Tab）
-        // Hold：universal_ctrl（Control + QWERTY）
+        // Hold：LCTRL（Control + QWERTY）
 
         ng_ctrl: ng_ctrl {
             compatible = "zmk,behavior-hold-tap";
@@ -858,7 +701,7 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <0>;
             flavor = "hold-preferred";
-            bindings = <&universal_ctrl>, <&kp>;
+            bindings = <&ng>, <&kp>;
         };
 
         // ---------------------------------------------------------------------
@@ -966,98 +809,6 @@
 
 
         // ---------------------------------------------------------------------
-        // 薙刀式 編集モード（記号入力・3キー同時押し試験）
-        // ---------------------------------------------------------------------
-        // Mac・Windowsの薙刀式レイヤー専用。英数レイヤーでは発動しない。
-        // J（23）とK（24）に、A（14）・D（16）・C（31）・F（17）・W（2）・S（15）・X（30）のいずれかを組み合わせる。
-        // 位置番号はEyelash Corne用。Corne Miniへ移植する際は再確認する。
-        //
-        // timeout-msは3キーの押下を受け付ける時間。長押し時間ではない。
-        // 猶予を変更するときは、下記10定義の値を確認する。
-        // JK + F/W/S/XはEnterを送る。全角・半角は入力ソースの設定に依存する。
-
-        // JK + A（Mac）三点リーダー1文字
-        // US配列でOptionとセミコロンを同時に送る。
-
-        mac_ng_ellipsis {
-            bindings = <&kp LA(SEMI)>;
-            key-positions = <23 24 14>;
-            layers = <LY_MAC_NAG>;
-            timeout-ms = <80>;
-        };
-
-        // JK + A（Windows）三点リーダー1文字
-        // Google日本語入力のローマ字入力を使用。win_ellipsisで Z → ピリオドの順に送る。
-        // 「z.」がそのまま出る場合は、IMEの入力モードとローマ字テーブルを確認する。
-
-        win_ng_ellipsis {
-            bindings = <&win_ellipsis>;
-            key-positions = <23 24 14>;
-            layers = <LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        mac_ng_w {
-            bindings = <&pair_nijukagi>;
-            key-positions = <23 24 2>;
-            layers = <LY_MAC_NAG>;
-            timeout-ms = <80>;
-        };
-
-        win_ng_w {
-            bindings = <&win_nijukagi>;
-            key-positions = <23 24 2>;
-            layers = <LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        ng_s_paren {
-            bindings = <&pair_jp_paren>;
-            key-positions = <23 24 15>;
-            layers = <LY_MAC_NAG LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        mac_ng_x_sumi {
-            bindings = <&mac_sumi>;
-            key-positions = <23 24 30>;
-            layers = <LY_MAC_NAG>;
-            timeout-ms = <80>;
-        };
-
-        win_ng_x_sumi {
-            bindings = <&win_sumi>;
-            key-positions = <23 24 30>;
-            layers = <LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        // JK + F（共通）「」を確定し、カーソルを内側に戻す。
-        ng_kagi {
-            bindings = <&pair_kagi>;
-            key-positions = <23 24 17>;
-            layers = <LY_MAC_NAG LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        // JK + D（共通）疑問符。右下の専用キー（41）と同じShift + / を送る。
-
-        ng_question {
-            bindings = <&kp QUESTION>;
-            key-positions = <23 24 16>;
-            layers = <LY_MAC_NAG LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
-        // JK + C（共通）感嘆符。右中段の専用キー（27）と同じShift + 1 を送る。
-
-        ng_exclamation {
-            bindings = <&kp EXCL>;
-            key-positions = <23 24 31>;
-            layers = <LY_MAC_NAG LY_WIN_NAG>;
-            timeout-ms = <80>;
-        };
-
         // Browseレイヤー
 
         browse {
@@ -1195,10 +946,10 @@
         mac {
             display-name = "mac";
             bindings = <
-                &esc_alt 0 ESCAPE  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp UP  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp DOUBLE_QUOTES
-                &ng_ctrl 0 TAB  &kp A  &kp S  &kp D  &kp F  &kp G  &kp LEFT  &kp ENTER  &kp RIGHT  &kp H  &kp J  &kp K  &kp L  &kp MINUS  &kp SEMI
+                &esc_alt LALT ESCAPE  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp UP  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp DOUBLE_QUOTES
+                &ng_ctrl LCTRL TAB  &kp A  &kp S  &kp D  &kp F  &kp G  &kp LEFT  &kp ENTER  &kp RIGHT  &kp H  &kp J  &kp K  &kp L  &kp MINUS  &kp SEMI
                 &shcap  &kp Z  &kp X  &kp C  &kp V  &kp B  &peek_dial 6 5  &kp DOWN  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
-                &ng_cmd 0 0  &mac_nav_key 0 SPACE  &layertap LY_NUM DEL  &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &ng_on
+                &ng_cmd LGUI 0  &mac_nav_key 0 SPACE  &layertap LY_NUM DEL  &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &ng_on
             >;
             sensor-bindings = <&base_dial>;
             label = "mac";
@@ -1211,10 +962,10 @@
         naginata {
             display-name = "Naginata";
             bindings = <
-&esc_alt 0 ESCAPE  &ng Q  &ng W  &ng E        &ng R      &ng T                                    &kp UP                &ng Y                  &ng U              &ng I      &ng O    &ng P     &fullwidth_slash
-&ng_ctrl 0 TAB       &ng A  &ng S  &ng D        &ng F      &ng G                          &kp LEFT  &kp ENTER  &kp RIGHT  &ng H                  &ng J              &ng K      &ng L    &ng SEMI  &kp EXCL
+&esc_alt LALT ESCAPE  &ng Q  &ng W  &ng E        &ng R      &ng T                                    &kp UP                &ng Y                  &ng U              &ng I      &ng O    &ng P     &fullwidth_slash
+&ng_ctrl LCTRL TAB       &ng A  &ng S  &ng D        &ng F      &ng G                          &kp LEFT  &kp ENTER  &kp RIGHT  &ng H                  &ng J              &ng K      &ng L    &ng SEMI  &kp EXCL
 &nag_shcap               &ng Z  &ng X  &ng C        &ng V      &ng B            &peek_dial 6 5              &kp DOWN              &ng N                  &ng M              &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
-                                   &ng_cmd 0 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
+                                   &ng_cmd LGUI 0  &ng SPACE  &layertap LY_NUM DEL                                                &layertap LY_FN BACKSPACE  &mac_nav_key 0 ENTER  &trans
             >;
             sensor-bindings = <&base_dial>;
             label = "Naginata";
@@ -1328,7 +1079,7 @@
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &win_control 0 0  &win_nav_key 0 SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
+                &win_control 0 0  &win_nav_key 0 SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win LGUI 0
             >;
             sensor-bindings = <&base_dial>;
             label = "win";
@@ -1342,10 +1093,10 @@
         win_nag {
             display-name = "win_nag";
             bindings = <
-                &esc_alt 0 ESCAPE  &ng Q  &ng W  &ng E  &ng R  &ng T  &kp UP  &ng Y  &ng U  &ng I  &ng O  &ng P  &win_slash
-                &ng_ctrl 0 TAB  &ng A  &ng S  &ng D  &ng F  &ng G  &kp LEFT  &kp ENTER  &kp RIGHT  &ng H  &ng J  &ng K  &ng L  &ng SEMI  &kp EXCL
+                &esc_alt LALT ESCAPE  &ng Q  &ng W  &ng E  &ng R  &ng T  &kp UP  &ng Y  &ng U  &ng I  &ng O  &ng P  &win_slash
+                &ng_ctrl LCTRL TAB  &ng A  &ng S  &ng D  &ng F  &ng G  &kp LEFT  &kp ENTER  &kp RIGHT  &ng H  &ng J  &ng K  &ng L  &ng SEMI  &kp EXCL
                 &nag_shcap  &ng Z  &ng X  &ng C  &ng V  &ng B  &kp K_MUTE  &kp DOWN  &ng N  &ng M  &ng COMMA  &ng DOT  &ng FSLH  &kp QUESTION
-                &win_control 0 0  &ng SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win 0 0
+                &win_control 0 0  &ng SPACE  &layertap LY_WIN_NUM DEL  &layertap LY_WIN_FN BACKSPACE  &win_nav_key 0 ENTER  &jp_win LGUI 0
             >;
             sensor-bindings = <&base_dial>;
             label = "win_nag";
@@ -1407,7 +1158,7 @@
         };
 
         // =====================================================================
-        // Layer 13 : Universal Cmd / Ctrl
+        // Layer 13 : reserved for Sadie MOD display (no layer activation)
         // =====================================================================
         // QWERTY for Cmd / Ctrl / Option / Alt / Win.
 
@@ -1492,7 +1243,7 @@
             sensor-bindings = <&inc_dec_kp LA(RIGHT) LA(LEFT)>;
         };
 
-        // Layer 19: physical left Shift in either Naginata layout.
+        // Layer 19: reserved for the Sadie Shift overlay (no layer activation).
         shift_letters {
             display-name = "Universal Shift";
             bindings = <

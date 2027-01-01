@@ -1,0 +1,5 @@
+min_overlap_ms: 50
+romaji_symbols: false
+pair_brackets: true
+confirm_pairs: true
+guide_delay_ms: 120

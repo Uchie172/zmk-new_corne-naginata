@@ -49,6 +49,19 @@ DispatchQueue.main.asyncAfter(deadline:.now()+3){
     if(document.querySelectorAll('.key').length!==([5,6].includes(layer)?21:42))throw Error(layer)
    }
  }
+ for(let edit=1;edit<=4;edit++){
+   live({layer:1,edit,app:'Preview'})
+   const pair=[...document.querySelectorAll('.key.hot')].map(e=>e.dataset.k).join('')
+   const labels=document.querySelectorAll('.key.live i')
+   if(pair!==['DF','CV','JK','M,'][edit-1]||labels.length!==(edit===3?14:15))throw Error('edit '+edit)
+   if([...labels].some(l=>l.scrollWidth>l.parentElement.clientWidth))throw Error('width '+edit)
+ }
+ live({layer:1,flags:0,bindings:reference[1],profile:1,action:0,app:'Preview'})
+ if(document.querySelector('.key.hot'))throw Error('release')
+ for(const [key,label] of Object.entries({...naginataBase,'=':'?'})){
+   const el=[...document.querySelectorAll('.key')].find(k=>k.dataset.k===key)
+   if(!el.textContent.startsWith(label))throw Error('kana '+key+' '+el.textContent)
+ }
  return widths
  })()
  """){ result,error in print(result as Any,error as Any);exit(error == nil && window.isVisible && window.ignoresMouseEvents ? 0 : 5)}
