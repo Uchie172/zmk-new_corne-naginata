@@ -1,7 +1,7 @@
 layout: {zmk_keyboard: eyelash_corne}
 layers:
   mac:
-  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&ng LALT'}
   - Q
   - W
   - E
@@ -14,7 +14,7 @@ layers:
   - O
   - P
   - '"'
-  - {t: '$$mdi:keyboard-tab$$', h: '&universal_ctrl'}
+  - {t: '$$mdi:keyboard-tab$$', h: '&ng LCTRL'}
   - A
   - S
   - D
@@ -43,14 +43,14 @@ layers:
   - {t: ., s: '>'}
   - {t: /, s: '?'}
   - {t: '=', s: +}
-  - {t: '&ng_off', h: '&universal_cmd'}
+  - {t: '&ng_off', h: '&ng LGUI'}
   - {t: '$$mdi:keyboard-space$$', h: '&mac_nav_hold'}
   - {t: '$$mdi:backspace-reverse-outline$$', h: Numbers}
   - {t: '$$mdi:backspace$$', h: Fn}
   - {t: '$$mdi:keyboard-return$$', h: '&mac_nav_hold'}
   - '&ng_on'
   Naginata:
-  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&ng LALT'}
   - '&ng Q'
   - '&ng W'
   - '&ng E'
@@ -63,7 +63,7 @@ layers:
   - '&ng O'
   - '&ng P'
   - '&fullwidth_slash'
-  - {t: '$$mdi:keyboard-tab$$', h: '&universal_ctrl'}
+  - {t: '$$mdi:keyboard-tab$$', h: '&ng LCTRL'}
   - '&ng A'
   - '&ng S'
   - '&ng D'
@@ -92,7 +92,7 @@ layers:
   - '&ng DOT'
   - '&ng FSLH'
   - '?'
-  - {t: '&ng_off', h: '&universal_cmd'}
+  - {t: '&ng_off', h: '&ng LGUI'}
   - '&ng SPACE'
   - {t: '$$mdi:backspace-reverse-outline$$', h: Numbers}
   - {t: '$$mdi:backspace$$', h: Fn}
@@ -440,9 +440,9 @@ layers:
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
   - {t: '$$mdi:keyboard-return$$', h: '&win_nav_hold'}
-  - {t: '&win_jp', h: '&univ_win'}
+  - {t: '&win_jp', h: '&ng LGUI'}
   win_nag:
-  - {t: '$$mdi:keyboard-esc$$', h: '&univ_alt'}
+  - {t: '$$mdi:keyboard-esc$$', h: '&ng LALT'}
   - '&ng Q'
   - '&ng W'
   - '&ng E'
@@ -455,7 +455,7 @@ layers:
   - '&ng O'
   - '&ng P'
   - '&win_slash'
-  - {t: '$$mdi:keyboard-tab$$', h: '&universal_ctrl'}
+  - {t: '$$mdi:keyboard-tab$$', h: '&ng LCTRL'}
   - '&ng A'
   - '&ng S'
   - '&ng D'
@@ -489,7 +489,7 @@ layers:
   - {t: '$$mdi:backspace-reverse-outline$$', h: win_num}
   - {t: '$$mdi:backspace$$', h: win_fn}
   - {t: '$$mdi:keyboard-return$$', h: '&win_nav_hold'}
-  - {t: '&win_jp', h: '&univ_win'}
+  - {t: '&win_jp', h: '&ng LGUI'}
   win_num:
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - '['
@@ -984,36 +984,6 @@ combos:
 - p: [46, 47]
   k: '&win_run_launcher'
   l: [win, win_nag]
-- p: [23, 24, 14]
-  k: Alt+;
-  l: [Naginata]
-- p: [23, 24, 14]
-  k: '&win_ellipsis'
-  l: [win_nag]
-- p: [23, 24, 2]
-  k: '&pair_nijukagi'
-  l: [Naginata]
-- p: [23, 24, 2]
-  k: '&win_nijukagi'
-  l: [win_nag]
-- p: [23, 24, 15]
-  k: '&pair_jp_paren'
-  l: [Naginata, win_nag]
-- p: [23, 24, 30]
-  k: '&mac_sumi'
-  l: [Naginata]
-- p: [23, 24, 30]
-  k: '&win_sumi'
-  l: [win_nag]
-- p: [23, 24, 17]
-  k: '&pair_kagi'
-  l: [Naginata, win_nag]
-- p: [23, 24, 16]
-  k: '?'
-  l: [Naginata, win_nag]
-- p: [23, 24, 31]
-  k: '!'
-  l: [Naginata, win_nag]
 - p: [29, 14]
   k: {t: Browse, h: toggle}
   l: [mac]
