@@ -1,0 +1,7 @@
+# オン/オフ・Enter
+H+J: "@NG_ON"
+SPACE>H+J: "@NG_ON"
+G+F: "@NG_OFF"
+SPACE>G+F: "@NG_OFF"
+V+M: "\n"
+SPACE>V+M: "\n"

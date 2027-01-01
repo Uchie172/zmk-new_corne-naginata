@@ -1,0 +1,58 @@
+HOME: {"label": "行頭", "display": "Home"}
+DEL_TO_END: {"label": "行末まで\n削除", "display": "Del to End"}
+SAIHENKAN: {"label": "再変換", "display": "Reconvert"}
+DELETE: {"label": "前方削除", "display": "Delete"}
+S_ESC3: {"label": "⇧Esc ×3", "display": "S Esc x3"}
+ENT_END: {"label": "改行→行末", "display": "Enter End"}
+UP: {"label": "↑", "display": "Up"}
+S_UP: {"label": "↑ 選択", "display": "Select Up"}
+S_UP7: {"label": "↑ 選択×7", "display": "Sel Up x7"}
+KATAKANA: {"label": "カタカナ", "display": "Katakana"}
+END: {"label": "行末", "display": "End"}
+DOWN: {"label": "↓", "display": "Down"}
+S_DOWN: {"label": "↓ 選択", "display": "Select Down"}
+S_DOWN7: {"label": "↓ 選択×7", "display": "Sel Down x7"}
+HIRAGANA: {"label": "ひらがな", "display": "Hiragana"}
+S_HOME: {"label": "行頭まで\n選択", "display": "Sel Home"}
+CUT: {"label": "切り取り", "display": "Cut"}
+PASTE: {"label": "貼り付け", "display": "Paste"}
+UNDO: {"label": "元に戻す", "display": "Undo"}
+COPY: {"label": "コピー", "display": "Copy"}
+LEFT: {"label": "←", "display": "Left"}
+RIGHT: {"label": "→", "display": "Right"}
+S_LEFT7: {"label": "← 選択×7", "display": "Sel Left x7"}
+S_RIGHT7: {"label": "→ 選択×7", "display": "Sel Right x7"}
+S_END: {"label": "行末まで\n選択", "display": "Sel End"}
+S_LEFT: {"label": "← 選択", "display": "Sel Left"}
+S_RIGHT: {"label": "→ 選択", "display": "Sel Right"}
+SELECT_LINE: {"label": "行選択", "display": "Select Line"}
+REDO: {"label": "やり直し", "display": "Redo"}
+EOF: {"label": "文末", "display": "End", "glyph": [8, 8, 8, 8, 73, 42, 28, 8, 127]}
+DOUBLE_KAGI: {"label": "『▏』", "display": "Pair", "glyph": [960, 576, 704, 640, 645, 5, 13, 9, 15]}
+SAVE: {"label": "保存", "display": "Save", "glyph": [1022, 658, 658, 754, 514, 762, 650, 650, 1022]}
+DOT_JP: {"label": "・", "display": "Dot", "glyph": [0, 0, 0, 48, 48]}
+ELLIPSIS: {"label": "…", "display": "Ellipsis", "glyph": [0, 0, 0, 0, 546]}
+PAREN: {"label": "（▏）", "display": "Pair", "glyph": [132, 258, 513, 513, 513, 513, 513, 258, 132]}
+QUESTION: {"label": "？", "display": "Question", "glyph": [120, 132, 132, 8, 16, 16, 0, 16]}
+KAGI: {"label": "「▏」", "display": "Pair", "glyph": [992, 512, 512, 512, 0, 1, 1, 1, 31]}
+OPEN_PAREN: {"label": "（", "display": "Open", "glyph": [16, 32, 64, 64, 64, 64, 64, 32, 16]}
+DASH: {"label": "——", "display": "Dash", "glyph": [0, 0, 0, 0, 2015]}
+SUMI: {"label": "【▏】", "display": "Pair", "glyph": [903, 771, 513, 513, 513, 513, 513, 771, 903]}
+EXCLAMATION: {"label": "！", "display": "Exclaim", "glyph": [32, 32, 32, 32, 32, 32, 0, 32]}
+CLOSE_KAGI: {"label": "」", "display": "Close", "glyph": [0, 0, 0, 8, 8, 8, 8, 8, 248]}
+CLOSE_PAREN: {"label": "）", "display": "Close", "glyph": [64, 32, 16, 16, 16, 16, 16, 32, 64]}
+BAR: {"label": "縦棒", "display": "Bar"}
+MCW: {"label": "区切り", "display": "Divider"}
+MCE: {"label": "行連結\n2字削除", "display": "Join 2"}
+MCR: {"label": "行頭改行\n空白1＋←", "display": "New Line +1"}
+CIRCLE: {"label": "まる", "display": "Maru"}
+ANGLE_L: {"label": "<<", "display": "Double Left"}
+OPEN_SUMI: {"label": "【", "display": "Open"}
+MCD: {"label": "行連結\n4字削除", "display": "Join 4"}
+MCF: {"label": "行頭改行\n空白3＋←", "display": "New Line +3"}
+MCG: {"label": "空白×3", "display": "Space x3"}
+ANGLE_R: {"label": ">>", "display": "Double Right"}
+CLOSE_SUMI: {"label": "】", "display": "Close"}
+MCC: {"label": "」＋改行", "display": "Close Enter"}
+MCV: {"label": "」＋改行\n＋「", "display": "Close Open"}
+MCB: {"label": "」＋改行\n＋空白", "display": "Close Space"}

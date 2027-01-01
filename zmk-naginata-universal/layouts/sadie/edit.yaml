@@ -1,0 +1,79 @@
+DF:
+  title: 上下移動・変換・削除
+  color: "#42defc"
+  rgb: "#00daff"
+  keys:
+    Y: HOME
+    U: DEL_TO_END
+    I: SAIHENKAN
+    O: DELETE
+    P: S_ESC3
+    H: ENT_END
+    J: UP
+    K: S_UP
+    L: S_UP7
+    SEMI: KATAKANA
+    N: END
+    M: DOWN
+    COMMA: S_DOWN
+    DOT: S_DOWN7
+    SLASH: HIRAGANA
+CV:
+  title: 左右移動・クリップボード
+  color: "#55ed92"
+  rgb: "#00ff55"
+  keys:
+    Y: S_HOME
+    U: CUT
+    I: SAIHENKAN
+    O: PASTE
+    P: UNDO
+    H: COPY
+    J: LEFT
+    K: RIGHT
+    L: S_LEFT7
+    SEMI: S_RIGHT7
+    N: S_END
+    M: S_LEFT
+    COMMA: S_RIGHT
+    DOT: SELECT_LINE
+    SLASH: REDO
+JK:
+  title: 記号・括弧・保存
+  color: "#c397ff"
+  rgb: "#a000ff"
+  keys:
+    Q: EOF
+    W: DOUBLE_KAGI
+    R: SAVE
+    T: DOT_JP
+    A: ELLIPSIS
+    S: PAREN
+    D: QUESTION
+    F: KAGI
+    G: OPEN_PAREN
+    Z: DASH
+    X: SUMI
+    C: EXCLAMATION
+    V: CLOSE_KAGI
+    B: CLOSE_PAREN
+MC:
+  title: 文章整形・改行
+  color: "#ff9944"
+  rgb: "#ff6500"
+  keys:
+    Q: BAR
+    W: MCW
+    E: MCE
+    R: MCR
+    T: CIRCLE
+    A: ANGLE_L
+    S: OPEN_SUMI
+    D: MCD
+    F: MCF
+    G: MCG
+    Z: ANGLE_R
+    X: CLOSE_SUMI
+    C: MCC
+    V: MCV
+    B: MCB
